@@ -8,13 +8,14 @@ website (`ask-downloader/`) and its online tools. Before doing anything:
    at a time, 11 languages, ZIP deploy, testing).
 3. For tools, read `TOOLS-GUIDE.md`.
 
-> **STANDING REMINDER (owner decision 2026-11-07):** the site is still on a
-> **testing domain**. Keep `SOUNDS_OPEN_TO_SEARCH = false` in
-> `ask-downloader/server/soundsPublic.ts` (sound pages stay noindex and out of the
-> sitemap). **When the owner says the domain has changed / the real domain is
-> live, REMIND HIM** about the Google switch and the checklist in
-> `AI-HANDOVER.md` ("Google switch - remind the owner when the domain changes").
-> Do not turn it ON without his clear yes.
+> **STANDING REMINDER (updated 2026-11-26):** the site MOVED to its **real domain
+> `toolytip.com`** (new Hostinger account; see the "MOVED" box at the top of
+> `AI-HANDOVER.md`). The owner was reminded about the Google switch and its
+> checklist on 2026-11-26. `SOUNDS_OPEN_TO_SEARCH` in
+> `ask-downloader/server/soundsPublic.ts` stays `false` (sound pages noindex, out
+> of the sitemap) **until the owner gives a clear yes**, after he has listened to
+> the approved sounds and rejected songs/copyrighted ones. If he has not decided
+> yet, ask him once per session.
 
 The repository's default branch (`claude/hello-a3y98x`) is a different project
 (Haven Realty WordPress, `wp-content/`). Do not build the site on it.

@@ -2,7 +2,9 @@
 
 Social video downloader (Facebook, TikTok, Instagram, Twitter/X, Pinterest, Reddit,
 Threads, Dailymotion) with a blog, an admin dashboard and RankMath-level SEO.
-Live at **social.al-marifat.org**, hosted on **Hostinger "Web Apps" (Node.js)**.
+Live at **toolytip.com** (real domain since 2026-11-26; before that social.al-marifat.org on another
+account), hosted on **Hostinger "Web Apps" (Node.js)**. Never upload into or clean `public_html`: its
+`.htaccess` is what sends the domain to the Node app (deleting it gave a 403). Details: ../AI-HANDOVER.md.
 
 ---
 

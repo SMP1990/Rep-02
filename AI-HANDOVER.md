@@ -5,7 +5,31 @@ without the old chat. Read it fully, then `ask-downloader/CLAUDE.md` (owner
 rules and site details) and `TOOLS-GUIDE.md` (tools map), before changing
 anything.
 
+> ## MOVED 2026-11-26: new Hostinger account + REAL domain `toolytip.com`
+> The owner moved the site from `social.al-marifat.org` (account `u770730940`) to a NEW Hostinger account (`u566289350`)
+> and the **real domain `https://toolytip.com`** (owner: "yehe real domain ha"). Deploys now go to the NEW account
+> (hPanel -> toolytip.com -> Deployments). How it was done and what is left:
+> - Deploy settings: framework preset **Express**, Package manager `npm`, **Entry file `dist/server.cjs`** (this preset has
+>   no build-command field; the ZIP already carries `dist/`). Hostinger's default `server.js` gave "Entry file not found".
+> - `public_html/.htaccess` holds the Passenger lines that send the domain to the Node app (PassengerAppRoot
+>   `/home/u566289350/domains/toolytip.com/hbuilds/current/nodejs`, PassengerStartupFile `dist/server.cjs`, node 22).
+>   The owner deleted it once by accident -> **403 Forbidden**; it was rewritten by hand from the old account's copy
+>   (the `NODE_OPTIONS ... preload-timestamp.js` line was left out on purpose). **Never upload into or clean `public_html`.**
+> - yt-dlp: the 6 parts were moved to `/home/u566289350/domains/toolytip.com/.ytdlp`; `/api/health` showed
+>   `ready: true`, checksum OK, permanent copy saved there. ffmpeg ready. SMTP and MySQL not set (MySQL not needed).
+> - Env vars set: ADMIN_EMAIL, ADMIN_PASSWORD, FASTSAVER_API_KEY, SAVERAPI_KEY (+ MYMEMORY_EMAIL if the owner filled it);
+>   DB_* rows removed.
+> - Data: Admin -> Settings -> Backup on the old site (19.5 MB .json) restored on the new site. The owner says everything
+>   works. Sound MP3 files are NOT in that backup: `/sounds` was empty until "Run now" in `/admin/sounds` re-downloads
+>   approved MP3s (not yet confirmed). Uploads over 60 MB are not in the backup either (owner saw no problem).
+> - An hPanel Files backup of the old account was prepared on 2026-11-26 (safety copy, not used for the move).
+> - **STILL TO DO:** confirm approved sound MP3s are back; 301 redirect from the old domain to toolytip.com (keep the old
+>   blog links' traffic); add toolytip.com to Google Search Console + submit sitemap; SSH key for the new account if wanted
+>   (the "Server access" section below is for the OLD account); Google switch decision (below).
+>
 > ## Google switch - remind the owner when the domain changes
+> **2026-11-26: the real domain is now live (toolytip.com). The owner was reminded and shown the checklist below; the
+> switch stays OFF until he gives a clear yes (step 1, listening and rejecting songs, comes first).**
 > **Owner decision 2026-11-07:** keep `SOUNDS_OPEN_TO_SEARCH = false` (`ask-downloader/server/soundsPublic.ts`)
 > because the site is still on a **testing domain** (`social.al-marifat.org`). OFF means: `/sounds` and every sound page work for
 > visitors (header link, home section, footer Report Content link) but are `noindex` and are NOT in `sitemap.xml`, so Google does not list them.
@@ -35,7 +59,7 @@ The owner then deployed **v22** the same day (see section 6).
 | **Branch with all this work** | **`claude/upbeat-archimedes-266v06`** |
 | Repo default branch | `claude/hello-a3y98x` Ã¢â‚¬â€ a DIFFERENT project (Haven Realty WordPress). Do not build on it. |
 | Backup copy (locked) | branch `backup/tools-v1`, tag/release `tools-v1` (state of commit `1ed196e`) |
-| Live site | https://social.al-marifat.org (Hostinger "Web Apps", Node.js) |
+| Live site | **https://toolytip.com** (real domain since 2026-11-26, new Hostinger account `u566289350`, "Web Apps", Node.js). Old: https://social.al-marifat.org (account `u770730940`) |
 
 A new session usually starts on the default branch or on a fresh branch made
 from it. **First step in every new session:**
@@ -249,7 +273,7 @@ How to add the next tool (registry, page, route, tile, SEO, FAQ): see
 - **Audit the owner pasted (CORS, SSL, word counter, 5 MB image, speed, mobile)** was checked against code and live site:
   mostly wrong or outdated. Only real weakness: extractors can break when Instagram/TikTok/Facebook change.
 
-### Server access (SSH) Ã¢â‚¬â€ added 2026-10-27
+### Server access (SSH) Ã¢â‚¬â€ added 2026-10-27 (OLD account and domain; no SSH key is set up for the new toolytip.com account yet)
 - hPanel Ã¢â€ â€™ Websites Ã¢â€ â€™ social.al-marifat.org Ã¢â€ â€™ Advanced Ã¢â€ â€™ **SSH Access** is Active. Port **65002**, user `u770730940`.
   A dedicated key pair was made on the owner's PC (`~/.ssh/ask_hostinger`, public key added in hPanel). Never put a
   password or private key in chat, git or this file.
