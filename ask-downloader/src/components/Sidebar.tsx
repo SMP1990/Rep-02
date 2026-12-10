@@ -130,8 +130,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
         transition-transform duration-300 ease-in-out
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
-        {/* Top Header & Brand */}
-        <div>
+        {/* Top Header & Brand: scrolls on short screens so every tab stays reachable */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mr-4 pr-3 pb-4 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.45)_transparent]">
           <div className="flex items-center justify-between pb-6 mb-2 border-b border-white/15">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#e6799f] to-[#7c4fd1] p-0.5 shadow-md flex items-center justify-center shrink-0">
@@ -251,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
         </div>
 
         {/* Footer Admin User & Logout */}
-        <div className="pt-4 border-t border-white/15 space-y-3">
+        <div className="shrink-0 pt-4 border-t border-white/15 space-y-3">
           {/* Global Theme Toggle */}
           <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/10 border border-white/10">
             <span className="text-[11px] font-semibold text-white/80">Theme</span>
