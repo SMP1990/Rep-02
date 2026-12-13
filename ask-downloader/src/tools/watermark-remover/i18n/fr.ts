@@ -61,6 +61,11 @@ export const fr: Strings = {
   vidCancel: 'Annuler',
   vidNoBox: 'Tracez d’abord un cadre sur le filigrane.',
   vidTip: 'Meilleurs résultats sur fonds unis ou fixes ; sur des zones très animées, le cadre peut paraître un peu flou.',
+  vidAutoWorking: 'Recherche du filigrane…',
+  vidAutoFound: 'Nous avons marqué en rouge {n} filigrane(s) possible(s). Vérifiez : touchez × sur un cadre erroné, ou tracez-en un nouveau.',
+  vidAutoNone: 'Aucun filigrane fixe n’a été trouvé automatiquement. Tracez vous-même un cadre dessus.',
+  vidAutoStill: 'Cette vidéo bouge très peu, le filigrane ne peut donc pas être trouvé automatiquement. Tracez vous-même un cadre dessus.',
+  vidAutoBtn: 'Trouver le filigrane automatiquement',
 
   errBusy: 'Le serveur est occupé. Nouvel essai…',
   errUnavailable: 'Cette partie de l’outil n’est pas disponible sur le serveur pour le moment. Réessayez plus tard.',

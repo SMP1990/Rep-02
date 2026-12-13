@@ -61,6 +61,11 @@ export const de: Strings = {
   vidCancel: 'Abbrechen',
   vidNoBox: 'Zieh zuerst einen Rahmen über das Wasserzeichen.',
   vidTip: 'Am besten bei einfarbigem oder ruhigem Hintergrund; bei viel Bewegung kann der Rahmen etwas verschwommen wirken.',
+  vidAutoWorking: 'Wasserzeichen wird gesucht…',
+  vidAutoFound: 'Wir haben {n} mögliche(s) Wasserzeichen rot markiert. Prüfe sie: Tippe auf × bei einem falschen Rahmen oder zieh einen neuen.',
+  vidAutoNone: 'Es wurde kein festes Wasserzeichen automatisch gefunden. Zieh selbst einen Rahmen darüber.',
+  vidAutoStill: 'Dieses Video bewegt sich kaum, daher kann das Wasserzeichen nicht automatisch gefunden werden. Zieh selbst einen Rahmen darüber.',
+  vidAutoBtn: 'Wasserzeichen automatisch finden',
 
   errBusy: 'Der Server ist ausgelastet. Neuer Versuch…',
   errUnavailable: 'Dieser Teil des Tools ist auf dem Server gerade nicht verfügbar. Bitte versuche es später.',

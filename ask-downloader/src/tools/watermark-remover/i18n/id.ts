@@ -61,6 +61,11 @@ export const id: Strings = {
   vidCancel: 'Batal',
   vidNoBox: 'Gambar kotak di atas watermark terlebih dulu.',
   vidTip: 'Hasil terbaik pada latar polos atau diam; pada area yang banyak bergerak kotak bisa terlihat sedikit buram.',
+  vidAutoWorking: 'Mencari watermark…',
+  vidAutoFound: 'Kami menandai {n} kemungkinan watermark dengan warna merah. Periksa: ketuk × pada kotak yang salah, atau gambar kotak baru.',
+  vidAutoNone: 'Tidak ada watermark tetap yang ditemukan otomatis. Gambar sendiri kotak di atasnya.',
+  vidAutoStill: 'Video ini hampir tidak bergerak, jadi watermark tidak bisa ditemukan otomatis. Gambar sendiri kotak di atasnya.',
+  vidAutoBtn: 'Cari watermark otomatis',
 
   errBusy: 'Server sedang sibuk. Mencoba lagi…',
   errUnavailable: 'Bagian alat ini sedang tidak tersedia di server. Silakan coba lagi nanti.',

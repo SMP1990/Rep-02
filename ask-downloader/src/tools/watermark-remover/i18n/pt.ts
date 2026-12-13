@@ -61,6 +61,11 @@ export const pt: Strings = {
   vidCancel: 'Cancelar',
   vidNoBox: 'Desenhe uma caixa sobre a marca d’água primeiro.',
   vidTip: 'Melhores resultados em fundos lisos ou parados; em áreas com muito movimento a caixa pode ficar um pouco borrada.',
+  vidAutoWorking: 'Procurando a marca d’água…',
+  vidAutoFound: 'Marcamos em vermelho {n} possível(is) marca(s) d’água. Confira: toque em × numa caixa errada ou desenhe uma nova.',
+  vidAutoNone: 'Nenhuma marca d’água fixa foi encontrada automaticamente. Desenhe você mesmo uma caixa sobre ela.',
+  vidAutoStill: 'Este vídeo quase não se move, então a marca d’água não pode ser encontrada automaticamente. Desenhe você mesmo uma caixa sobre ela.',
+  vidAutoBtn: 'Encontrar a marca d’água automaticamente',
 
   errBusy: 'O servidor está ocupado. Tentando de novo…',
   errUnavailable: 'Esta parte da ferramenta não está disponível no servidor agora. Tente mais tarde.',

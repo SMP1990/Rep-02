@@ -61,6 +61,11 @@ export const es: Strings = {
   vidCancel: 'Cancelar',
   vidNoBox: 'Primero dibuja un recuadro sobre la marca de agua.',
   vidTip: 'Da mejor resultado sobre fondos lisos o quietos; en zonas con mucho movimiento el recuadro puede verse algo borroso.',
+  vidAutoWorking: 'Buscando la marca de agua…',
+  vidAutoFound: 'Marcamos en rojo {n} posible(s) marca(s) de agua. Revísalas: toca × en un recuadro incorrecto o dibuja uno nuevo.',
+  vidAutoNone: 'No se encontró automáticamente ninguna marca de agua fija. Dibuja tú un recuadro sobre ella.',
+  vidAutoStill: 'Este vídeo casi no se mueve, así que la marca de agua no se puede encontrar automáticamente. Dibuja tú un recuadro sobre ella.',
+  vidAutoBtn: 'Buscar la marca de agua automáticamente',
 
   errBusy: 'El servidor está ocupado. Reintentando…',
   errUnavailable: 'Esta parte de la herramienta no está disponible en el servidor ahora. Inténtalo más tarde.',

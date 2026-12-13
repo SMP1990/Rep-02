@@ -1,11 +1,13 @@
 // Video tab: draw boxes over the logo on the video, the server removes it
 // from every frame (ffmpeg delogo), in line with other videos.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Download, Loader2, ShieldCheck, Video, Wand2, X } from 'lucide-react';
+import { Download, Loader2, ScanSearch, ShieldCheck, Video, Wand2, X } from 'lucide-react';
 import { fill, type Strings } from '../i18n/en';
 import { cancelVideo, uploadVideo, videoFileUrl, videoStatus, type Box } from '../lib/videoApi';
+import { autoFindLogo } from '../lib/videoFrames';
 import Drop from './Drop';
 
+type Auto = { kind: 'idle' | 'working' | 'none' | 'still' } | { kind: 'found'; n: number };
 type Phase = { kind: 'edit' } | { kind: 'upload'; p: number } | { kind: 'queued'; n: number } | { kind: 'working'; p: number } | { kind: 'done'; id: string };
 const BTN = 'inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold transition active:scale-95 disabled:opacity-50';
 const ERR: Record<string, keyof Strings> = { 'too-big': 'errTooBig', 'bad-video': 'errBadVideo', unavailable: 'errUnavailable', network: 'errNetwork' };
@@ -20,6 +22,33 @@ export default function VideoPanel({ t }: { t: Strings }) {
   const [error, setError] = useState('');
   const job = useRef<{ id?: string; ctrl?: AbortController }>({});
   const start = useRef<{ x: number; y: number } | null>(null);
+  const [auto, setAuto] = useState<Auto>({ kind: 'idle' });
+  const autoRun = useRef({ cancelled: false });
+  const drawn = useRef(false); // the user drew a box: the automatic result must not replace it
+
+  // Auto-detect: look for a fixed logo in the browser, then show it as boxes
+  // the user can check, delete or add to. Nothing is uploaded for this.
+  const findAuto = async (src: string) => {
+    autoRun.current.cancelled = true;
+    const token = { cancelled: false };
+    autoRun.current = token;
+    setAuto({ kind: 'working' });
+    try {
+      const r = await autoFindLogo(src, token);
+      if (token.cancelled) return;
+      if (r.boxes.length && !drawn.current) setBoxes(r.boxes);
+      setAuto(r.boxes.length ? { kind: 'found', n: r.boxes.length } : { kind: r.still ? 'still' : 'none' });
+    } catch {
+      if (!token.cancelled) setAuto({ kind: 'none' });
+    }
+  };
+  useEffect(() => {
+    if (!url) return;
+    drawn.current = false;
+    findAuto(url);
+    return () => { autoRun.current.cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url]);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
@@ -107,7 +136,7 @@ export default function VideoPanel({ t }: { t: Strings }) {
             onPointerUp={(e) => {
               if (start.current) {
                 const b = rect(start.current, pos(e));
-                if (b.w > size.w / 100 && b.h > size.h / 100) setBoxes((bs) => [...bs, b].slice(-20));
+                if (b.w > size.w / 100 && b.h > size.h / 100) { drawn.current = true; setBoxes((bs) => [...bs, b].slice(-20)); }
               }
               start.current = null;
               setDraft(null);
@@ -143,10 +172,19 @@ export default function VideoPanel({ t }: { t: Strings }) {
           </button>
         )}
         {busy && <button type="button" onClick={cancel} className={`${BTN} bg-[#f1e9fb] text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]`}>{t.vidCancel}</button>}
-        {!busy && <button type="button" onClick={() => { setFile(null); setPhase({ kind: 'edit' }); }} className={`${BTN} bg-[#f1e9fb] text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]`}>{t.another}</button>}
+        {!busy && phase.kind !== 'done' && (
+          <button type="button" onClick={() => { drawn.current = false; findAuto(url); }} disabled={auto.kind === 'working'} className={`${BTN} bg-[#f1e9fb] text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]`}>
+            {auto.kind === 'working' ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <ScanSearch className="h-5 w-5" aria-hidden="true" />}
+            {t.vidAutoBtn}
+          </button>
+        )}
+        {!busy && <button type="button" onClick={() => { autoRun.current.cancelled = true; setAuto({ kind: 'idle' }); setFile(null); setPhase({ kind: 'edit' }); }} className={`${BTN} bg-[#f1e9fb] text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]`}>{t.another}</button>}
       </div>
 
       <div role="status" aria-live="polite" className="mt-3 text-sm font-semibold">
+        {phase.kind === 'edit' && auto.kind === 'working' && <p className="flex items-center gap-1.5 text-[#4b2e83] dark:text-[#d1b9f7]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t.vidAutoWorking}</p>}
+        {phase.kind === 'edit' && auto.kind === 'found' && <p className="rounded-xl bg-[#f1e9fb] px-3 py-2 text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]">{fill(t.vidAutoFound, { n: auto.n })}</p>}
+        {phase.kind === 'edit' && (auto.kind === 'none' || auto.kind === 'still') && <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">{auto.kind === 'still' ? t.vidAutoStill : t.vidAutoNone}</p>}
         {phase.kind === 'upload' && <Progress text={fill(t.vidUploading, { p: Math.round(phase.p * 100) })} p={phase.p} />}
         {phase.kind === 'queued' && <p className="text-[#4b2e83] dark:text-[#d1b9f7]">{fill(t.vidQueued, { n: phase.n })}</p>}
         {phase.kind === 'working' && <Progress text={fill(t.vidWorking, { p: Math.round(phase.p * 100) })} p={phase.p} />}

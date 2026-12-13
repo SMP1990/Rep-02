@@ -62,6 +62,11 @@ export const en = {
   vidCancel: 'Cancel',
   vidNoBox: 'Draw a box over the watermark first.',
   vidTip: 'Best results on plain or still backgrounds; on busy moving areas the box may look slightly blurred.',
+  vidAutoWorking: 'Looking for the watermark…',
+  vidAutoFound: 'We marked {n} possible watermark(s) in red. Check them: tap × on a wrong box, or draw a new one.',
+  vidAutoNone: 'No fixed watermark was found automatically. Draw a box over it yourself.',
+  vidAutoStill: 'This video hardly moves, so the watermark cannot be found automatically. Draw a box over it yourself.',
+  vidAutoBtn: 'Find watermark automatically',
 
   errBusy: 'The server is busy. Trying again…',
   errUnavailable: 'This part of the tool is not available on the server right now. Please try again later.',
