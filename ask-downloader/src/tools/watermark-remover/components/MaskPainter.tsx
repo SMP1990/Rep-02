@@ -2,7 +2,11 @@
 // watermark (red, half transparent). Also "hold to see the original".
 import { forwardRef, useEffect, useImperativeHandle, useRef, type PointerEvent } from 'react';
 
-export type PainterHandle = { mask: HTMLCanvasElement | null; work: HTMLCanvasElement | null; undo: () => void; clear: () => void; refresh: () => void };
+export type PainterHandle = {
+  mask: HTMLCanvasElement | null; work: HTMLCanvasElement | null; undo: () => void; clear: () => void; refresh: () => void;
+  /** Paints boxes (in photo pixels) on the mask, as one undo step. */
+  markBoxes: (boxes: { x: number; y: number; w: number; h: number }[]) => void;
+};
 
 type Props = { work: HTMLCanvasElement; original: HTMLCanvasElement; brush: number; showOriginal: boolean; onPaint: () => void };
 
@@ -48,6 +52,17 @@ export default forwardRef<PainterHandle, Props>(function MaskPainter({ work, ori
       onPaint();
     },
     refresh: draw,
+    markBoxes(boxes) {
+      const m = mask.current;
+      if (!m || !boxes.length) return;
+      const c = m.getContext('2d')!;
+      history.current.push(c.getImageData(0, 0, m.width, m.height));
+      if (history.current.length > 8) history.current.shift();
+      const k = m.width / work.width;
+      c.fillStyle = 'rgb(239, 68, 68)';
+      for (const b of boxes) c.fillRect(b.x * k, b.y * k, b.w * k, b.h * k);
+      onPaint();
+    },
   }));
 
   const point = (e: PointerEvent<HTMLCanvasElement>) => {

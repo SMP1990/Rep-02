@@ -8,16 +8,17 @@
  */
 import { parentPort } from 'worker_threads';
 import jpeg from 'jpeg-js';
+import { findText } from './wmTextDetect.ts';
 
-interface Job { id: number; file: string; jpeg: Uint8Array; mask: Uint8Array }
+interface Job { id: number; file: string; jpeg: Uint8Array; mask?: Uint8Array; kind?: 'text' }
 
 let ort: any = null;
-let session: Promise<any> | null = null;
-let sessionFile = '';
+// One session per model file (the inpainting model and the text finder).
+const sessions = new Map<string, Promise<any>>();
 
 function getSession(file: string): Promise<any> {
-  if (!session || sessionFile !== file) {
-    sessionFile = file;
+  let session = sessions.get(file);
+  if (!session) {
     session = ort.InferenceSession.create(file, {
       executionProviders: ['cpu'],
       graphOptimizationLevel: 'all',
@@ -28,9 +29,10 @@ function getSession(file: string): Promise<any> {
       enableCpuMemArena: false,
       enableMemPattern: true,
     });
-    session.catch(() => { session = null; });
+    sessions.set(file, session);
+    session.catch(() => sessions.delete(file));
   }
-  return session!;
+  return session;
 }
 
 parentPort!.on('message', async (job: Job) => {
@@ -43,8 +45,13 @@ parentPort!.on('message', async (job: Job) => {
       return parentPort!.postMessage({ id: job.id, error: 'bad-image' });
     }
     const { width: w, height: h } = img;
+    if (job.kind === 'text') {
+      if (w % 32 || h % 32 || w > 960 || h > 960) return parentPort!.postMessage({ id: job.id, error: 'bad-image' });
+      const boxes = await findText(ort, await getSession(job.file), img.data, w, h);
+      return parentPort!.postMessage({ id: job.id, boxes });
+    }
     const plane = w * h;
-    if (job.mask.length !== plane || w < 8 || h < 8) return parentPort!.postMessage({ id: job.id, error: 'bad-image' });
+    if (!job.mask || job.mask.length !== plane || w < 8 || h < 8) return parentPort!.postMessage({ id: job.id, error: 'bad-image' });
 
     const chw = new Uint8Array(3 * plane);
     const mask = new Uint8Array(plane);

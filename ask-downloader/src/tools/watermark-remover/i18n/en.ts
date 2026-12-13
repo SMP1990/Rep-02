@@ -25,7 +25,7 @@ export const en = {
   remove: 'Remove',
   working: 'Working…',
   privacyLocal: 'Your file is processed in your browser. It is never uploaded.',
-  privacyServer: 'Only the area you marked is sent to our server, processed and deleted at once. Nothing is stored.',
+  privacyServer: 'To find the watermark, a small copy of your photo is checked on our server; for removal only the area you marked is sent. Both are deleted at once. Nothing is stored.',
   privacyVideo: 'Your video is processed on our server and deleted automatically after you download it.',
 
   imgHow: 'Paint over the watermark, then tap Remove.',
@@ -67,6 +67,8 @@ export const en = {
   vidAutoNone: 'No fixed watermark was found automatically. Draw a box over it yourself.',
   vidAutoStill: 'This video hardly moves, so the watermark cannot be found automatically. Draw a box over it yourself.',
   vidAutoBtn: 'Find watermark automatically',
+  imgAutoFound: 'We marked {n} possible watermark area(s) in red. Check them: paint more if something is left, or use “{undo}” / “{clear}” if a mark is wrong. Then tap “{remove}”.',
+  imgAutoNone: 'No watermark text was found automatically. Paint over the watermark yourself, then tap “{remove}”.',
 
   errBusy: 'The server is busy. Trying again…',
   errUnavailable: 'This part of the tool is not available on the server right now. Please try again later.',
@@ -79,7 +81,7 @@ export const en = {
   step1Title: 'Choose the file type',
   step1Desc: 'Pick Image, PDF, Word or Video and add your file. Several PDF or Word files can be done at once.',
   step2Title: 'Mark or let it find',
-  step2Desc: 'On photos paint over the watermark; on videos draw a box. PDF and Word watermarks are found automatically.',
+  step2Desc: 'Photos and videos: the tool marks the watermark for you; check it, paint or draw more if needed. PDF and Word watermarks are found automatically.',
   step3Title: 'Download',
   step3Desc: 'Check the result and download it. The rest of your file stays exactly as it was.',
   faqTitle: 'Frequently asked questions',
@@ -90,7 +92,7 @@ export const en = {
   faq3Q: 'Which PDF and Word watermarks can it remove?',
   faq3A: 'Word: text and picture watermarks added with Design > Watermark. PDF: watermarks added by Acrobat and other editors, watermark layers and annotations, and watermarks of PDFs exported from Word. If the watermark is printed into a scanned page, use the Image tab.',
   faq4Q: 'Are my files safe?',
-  faq4A: 'PDF and Word files never leave your device. For photos only the marked area is sent and deleted right after processing. Videos are deleted automatically after you download them. Nothing is stored or shared.',
+  faq4A: 'PDF and Word files never leave your device. For photos, a small copy is checked on our server to find the watermark, and only the marked area is sent for removal; both are deleted right after processing. Videos are deleted automatically after you download them. Nothing is stored or shared.',
   faq5Q: 'Can I remove watermarks from any file?',
   faq5A: 'Use the tool only for your own files or files you have the right to edit, for example to remove a DRAFT stamp, your old logo, or a mark on your own photo. Removing someone else\'s watermark to use their work may break copyright law.',
 

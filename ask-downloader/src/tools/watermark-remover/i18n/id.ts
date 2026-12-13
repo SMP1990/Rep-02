@@ -24,7 +24,7 @@ export const id: Strings = {
   remove: 'Hapus',
   working: 'Sedang diproses…',
   privacyLocal: 'File Anda diproses di browser Anda. File tidak pernah diunggah.',
-  privacyServer: 'Hanya area yang Anda tandai yang dikirim ke server kami, diproses, lalu langsung dihapus. Tidak ada yang disimpan.',
+  privacyServer: 'Untuk menemukan watermark, salinan kecil foto Anda diperiksa di server kami; untuk menghapusnya hanya area yang Anda tandai yang dikirim. Keduanya langsung dihapus. Tidak ada yang disimpan.',
   privacyVideo: 'Video Anda diproses di server kami dan otomatis dihapus setelah Anda mengunduhnya.',
 
   imgHow: 'Warnai bagian watermark, lalu ketuk Hapus.',
@@ -66,6 +66,8 @@ export const id: Strings = {
   vidAutoNone: 'Tidak ada watermark tetap yang ditemukan otomatis. Gambar sendiri kotak di atasnya.',
   vidAutoStill: 'Video ini hampir tidak bergerak, jadi watermark tidak bisa ditemukan otomatis. Gambar sendiri kotak di atasnya.',
   vidAutoBtn: 'Cari watermark otomatis',
+  imgAutoFound: 'Kami menandai {n} kemungkinan area watermark dengan warna merah. Periksa: warnai lagi jika masih ada yang tersisa, atau gunakan “{undo}” / “{clear}” jika tandanya salah. Lalu ketuk “{remove}”.',
+  imgAutoNone: 'Tidak ada teks watermark yang ditemukan otomatis. Warnai sendiri watermark-nya, lalu ketuk “{remove}”.',
 
   errBusy: 'Server sedang sibuk. Mencoba lagi…',
   errUnavailable: 'Bagian alat ini sedang tidak tersedia di server. Silakan coba lagi nanti.',
@@ -78,7 +80,7 @@ export const id: Strings = {
   step1Title: 'Pilih jenis file',
   step1Desc: 'Pilih Gambar, PDF, Word, atau Video lalu tambahkan file Anda. Beberapa file PDF atau Word bisa sekaligus.',
   step2Title: 'Tandai atau biarkan dicari',
-  step2Desc: 'Pada foto, warnai bagian watermark; pada video, gambar kotak. Watermark PDF dan Word ditemukan otomatis.',
+  step2Desc: 'Foto dan video: alat ini menandai watermark untuk Anda; periksa, lalu warnai atau gambar lagi bila perlu. Watermark PDF dan Word ditemukan otomatis.',
   step3Title: 'Unduh',
   step3Desc: 'Periksa hasilnya lalu unduh. Bagian lain file Anda tetap persis seperti semula.',
   faqTitle: 'Pertanyaan umum',
@@ -89,7 +91,7 @@ export const id: Strings = {
   faq3Q: 'Watermark PDF dan Word apa saja yang bisa dihapus?',
   faq3A: 'Word: watermark teks dan gambar yang ditambahkan lewat Desain > Watermark. PDF: watermark dari Acrobat dan editor lain, lapisan dan anotasi watermark, serta watermark pada PDF hasil ekspor dari Word. Jika watermark tercetak di halaman hasil pindai, gunakan tab Gambar.',
   faq4Q: 'Apakah file saya aman?',
-  faq4A: 'File PDF dan Word tidak pernah keluar dari perangkat Anda. Untuk foto, hanya area yang ditandai yang dikirim dan langsung dihapus setelah diproses. Video otomatis dihapus setelah diunduh. Tidak ada yang disimpan atau dibagikan.',
+  faq4A: 'File PDF dan Word tidak pernah keluar dari perangkat Anda. Untuk foto, salinan kecil diperiksa di server kami untuk menemukan watermark, dan hanya area yang ditandai yang dikirim untuk dihapus; keduanya langsung dihapus setelah diproses. Video dihapus otomatis setelah Anda mengunduhnya. Tidak ada yang disimpan atau dibagikan.',
   faq5Q: 'Bisakah saya menghapus watermark dari file apa pun?',
   faq5A: 'Gunakan alat ini hanya untuk file Anda sendiri atau file yang berhak Anda ubah, misalnya menghapus cap DRAFT, logo lama Anda, atau tanda pada foto Anda sendiri. Menghapus watermark orang lain untuk memakai karyanya bisa melanggar hukum hak cipta.',
 

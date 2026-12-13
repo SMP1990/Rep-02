@@ -1,5 +1,6 @@
 // The Watermark Remover: one tool, four kinds of file.
-// Image: AI on the server (only the marked area is sent). PDF and Word:
+// Image: AI on the server (a small copy to find text watermarks, then only the
+// marked area for removal). PDF and Word:
 // in the browser. Video: ffmpeg on the server, in line.
 import { Fragment, useState } from 'react';
 import { FileText, FileType2, Image as ImageIcon, Info, Video } from 'lucide-react';

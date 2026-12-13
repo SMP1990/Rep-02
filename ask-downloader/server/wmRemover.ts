@@ -17,6 +17,8 @@ import * as crypto from 'crypto';
 import { createRequire } from 'module';
 import { Worker } from 'worker_threads';
 import { dataFolder } from './store.ts';
+import { textModelFile } from './wmTextModel.ts';
+import type { TextBox } from './wmTextDetect.ts';
 
 const MODEL = {
   file: 'migan_pipeline_v2.onnx',
@@ -107,7 +109,7 @@ export function prefetchWmModel() {
 let worker: Worker | null = null;
 let idleTimer: NodeJS.Timeout | null = null;
 let nextId = 1;
-const pending = new Map<number, { resolve: (b: Uint8Array) => void; reject: (e: Error) => void }>();
+const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
 
 export class WmBusy extends Error {}
 export class WmBadInput extends Error {}
@@ -115,11 +117,12 @@ export class WmBadInput extends Error {}
 function getWorker(): Worker {
   if (worker) return worker;
   const w = new Worker(WORKER_FILE);
-  w.on('message', (msg: { id: number; jpeg?: Uint8Array; error?: string; message?: string }) => {
+  w.on('message', (msg: { id: number; jpeg?: Uint8Array; boxes?: TextBox[]; error?: string; message?: string }) => {
     const p = pending.get(msg.id);
     pending.delete(msg.id);
     if (!p) return;
     if (msg.jpeg) return p.resolve(msg.jpeg);
+    if (msg.boxes) return p.resolve(msg.boxes);
     if (msg.error === 'failed' && /onnxruntime|\.so|GLIBC|Cannot find module/i.test(msg.message || '')) {
       usable = false;
       console.warn('[wm-remover] image mode off:', msg.message);
@@ -170,6 +173,31 @@ export async function removeWatermarkOnServer(jpegBytes: Uint8Array, mask: Uint8
       const j = new Uint8Array(jpegBytes);
       const m = new Uint8Array(mask);
       getWorker().postMessage({ id, file, jpeg: j, mask: m }, [j.buffer, m.buffer]);
+    });
+    touchIdle();
+    return out;
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/**
+ * "Find watermark automatically": text boxes on a small JPEG of the whole
+ * photo (sides multiples of 32, max 960). Same worker and line as removal.
+ */
+export async function findTextOnServer(jpegBytes: Uint8Array): Promise<TextBox[]> {
+  if (!wmAvailable()) throw new WmBusy('not available');
+  if (waiting >= MAX_WAITING) throw new WmBusy('queue full');
+  waiting++;
+  const job = chain.then(async () => {
+    waiting--;
+    const file = await textModelFile();
+    touchIdle();
+    const out = await new Promise<TextBox[]>((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      const j = new Uint8Array(jpegBytes);
+      getWorker().postMessage({ id, file, jpeg: j, kind: 'text' }, [j.buffer]);
     });
     touchIdle();
     return out;

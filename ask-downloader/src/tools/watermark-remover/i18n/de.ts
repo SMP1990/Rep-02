@@ -24,7 +24,7 @@ export const de: Strings = {
   remove: 'Entfernen',
   working: 'Wird bearbeitet…',
   privacyLocal: 'Deine Datei wird in deinem Browser verarbeitet. Sie wird nie hochgeladen.',
-  privacyServer: 'Nur der markierte Bereich geht an unseren Server, wird verarbeitet und sofort gelöscht. Nichts wird gespeichert.',
+  privacyServer: 'Um das Wasserzeichen zu finden, wird eine kleine Kopie deines Fotos auf unserem Server geprüft; zum Entfernen wird nur der markierte Bereich gesendet. Beides wird sofort gelöscht. Nichts wird gespeichert.',
   privacyVideo: 'Dein Video wird auf unserem Server verarbeitet und nach dem Herunterladen automatisch gelöscht.',
 
   imgHow: 'Male über das Wasserzeichen und tippe dann auf Entfernen.',
@@ -66,6 +66,8 @@ export const de: Strings = {
   vidAutoNone: 'Es wurde kein festes Wasserzeichen automatisch gefunden. Zieh selbst einen Rahmen darüber.',
   vidAutoStill: 'Dieses Video bewegt sich kaum, daher kann das Wasserzeichen nicht automatisch gefunden werden. Zieh selbst einen Rahmen darüber.',
   vidAutoBtn: 'Wasserzeichen automatisch finden',
+  imgAutoFound: 'Wir haben {n} mögliche(n) Wasserzeichen-Bereich(e) rot markiert. Prüfe sie: Male mehr, wenn etwas übrig ist, oder nutze „{undo}“ / „{clear}“, wenn eine Markierung falsch ist. Tippe dann auf „{remove}“.',
+  imgAutoNone: 'Es wurde kein Wasserzeichen-Text automatisch gefunden. Male selbst über das Wasserzeichen und tippe dann auf „{remove}“.',
 
   errBusy: 'Der Server ist ausgelastet. Neuer Versuch…',
   errUnavailable: 'Dieser Teil des Tools ist auf dem Server gerade nicht verfügbar. Bitte versuche es später.',
@@ -78,7 +80,7 @@ export const de: Strings = {
   step1Title: 'Dateityp wählen',
   step1Desc: 'Wähle Bild, PDF, Word oder Video und füge deine Datei hinzu. Mehrere PDF- oder Word-Dateien gehen auf einmal.',
   step2Title: 'Markieren oder finden lassen',
-  step2Desc: 'Auf Fotos über das Wasserzeichen malen, bei Videos einen Rahmen ziehen. PDF- und Word-Wasserzeichen werden automatisch gefunden.',
+  step2Desc: 'Fotos und Videos: Das Tool markiert das Wasserzeichen für dich; prüfe es und male oder zeichne bei Bedarf mehr. Wasserzeichen in PDF und Word werden automatisch gefunden.',
   step3Title: 'Herunterladen',
   step3Desc: 'Prüfe das Ergebnis und lade es herunter. Der Rest deiner Datei bleibt genau wie vorher.',
   faqTitle: 'Häufige Fragen',
@@ -89,7 +91,7 @@ export const de: Strings = {
   faq3Q: 'Welche PDF- und Word-Wasserzeichen kann es entfernen?',
   faq3A: 'Word: Text- und Bild-Wasserzeichen aus Entwurf > Wasserzeichen. PDF: Wasserzeichen von Acrobat und anderen Editoren, Wasserzeichen-Ebenen und -Anmerkungen sowie Wasserzeichen von aus Word exportierten PDFs. Ist das Wasserzeichen in eine gescannte Seite gedruckt, nutze den Tab Bild.',
   faq4Q: 'Sind meine Dateien sicher?',
-  faq4A: 'PDF- und Word-Dateien verlassen nie dein Gerät. Bei Fotos wird nur der markierte Bereich gesendet und gleich danach gelöscht. Videos werden nach dem Herunterladen automatisch gelöscht. Nichts wird gespeichert oder geteilt.',
+  faq4A: 'PDF- und Word-Dateien verlassen nie dein Gerät. Bei Fotos wird eine kleine Kopie auf unserem Server geprüft, um das Wasserzeichen zu finden, und nur der markierte Bereich wird zum Entfernen gesendet; beides wird direkt danach gelöscht. Videos werden nach dem Download automatisch gelöscht. Nichts wird gespeichert oder geteilt.',
   faq5Q: 'Kann ich Wasserzeichen aus jeder Datei entfernen?',
   faq5A: 'Nutze das Tool nur für eigene Dateien oder Dateien, die du bearbeiten darfst, etwa um einen ENTWURF-Stempel, dein altes Logo oder eine Markierung auf deinem eigenen Foto zu entfernen. Das Wasserzeichen anderer zu entfernen, um ihr Werk zu nutzen, kann gegen das Urheberrecht verstoßen.',
 

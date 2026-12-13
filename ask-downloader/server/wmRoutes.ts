@@ -12,7 +12,7 @@
  */
 import express, { type Express, type Request, type Response } from 'express';
 import * as zlib from 'zlib';
-import { WmBadInput, WmBusy, prefetchWmModel, removeWatermarkOnServer, wmAvailable, wmQueue } from './wmRemover.ts';
+import { WmBadInput, WmBusy, findTextOnServer, prefetchWmModel, removeWatermarkOnServer, wmAvailable, wmQueue } from './wmRemover.ts';
 import { CHUNK, VideoBad, addVideoChunk, cancelVideo, createVideoJob, startVideoJob, videoAvailable, videoFile, videoJob, type Box } from './wmVideo.ts';
 
 const MAX_MASK = 1_200_000; // the crop is at most ~1 MP
@@ -44,6 +44,24 @@ export function registerWmRoutes(app: Express) {
         if (err instanceof WmBadInput) return res.status(400).json({ error: 'bad-image' });
         if (err instanceof WmBusy) return res.status(503).json({ error: wmAvailable() ? 'busy' : 'unavailable' });
         console.error('[wm-remover] failed:', err?.message);
+        res.status(500).json({ error: 'failed' });
+      }
+    },
+  );
+  // "Find watermark automatically" on a photo: body = small JPEG of the
+  // whole photo; reply = text boxes in its pixels. Nothing is stored.
+  app.post(
+    '/api/tools/watermark/detect',
+    express.raw({ type: 'application/octet-stream', limit: '1mb' }),
+    async (req: Request, res: Response): Promise<any> => {
+      res.set('Cache-Control', 'no-store');
+      if (!Buffer.isBuffer(req.body) || req.body.length < 100) return res.status(400).json({ error: 'bad-request' });
+      try {
+        res.json({ boxes: await findTextOnServer(req.body) });
+      } catch (err: any) {
+        if (err instanceof WmBadInput) return res.status(400).json({ error: 'bad-image' });
+        if (err instanceof WmBusy) return res.status(503).json({ error: wmAvailable() ? 'busy' : 'unavailable' });
+        console.error('[wm-detect] failed:', err?.message);
         res.status(500).json({ error: 'failed' });
       }
     },

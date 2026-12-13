@@ -24,7 +24,7 @@ export const fr: Strings = {
   remove: 'Supprimer',
   working: 'Traitement…',
   privacyLocal: 'Votre fichier est traité dans votre navigateur. Il n’est jamais envoyé.',
-  privacyServer: 'Seule la zone marquée est envoyée à notre serveur, traitée puis supprimée aussitôt. Rien n’est conservé.',
+  privacyServer: 'Pour trouver le filigrane, une petite copie de votre photo est analysée sur notre serveur ; pour le retirer, seule la zone que vous avez marquée est envoyée. Les deux sont supprimées aussitôt. Rien n’est conservé.',
   privacyVideo: 'Votre vidéo est traitée sur notre serveur et supprimée automatiquement après le téléchargement.',
 
   imgHow: 'Peignez sur le filigrane, puis touchez Supprimer.',
@@ -66,6 +66,8 @@ export const fr: Strings = {
   vidAutoNone: 'Aucun filigrane fixe n’a été trouvé automatiquement. Tracez vous-même un cadre dessus.',
   vidAutoStill: 'Cette vidéo bouge très peu, le filigrane ne peut donc pas être trouvé automatiquement. Tracez vous-même un cadre dessus.',
   vidAutoBtn: 'Trouver le filigrane automatiquement',
+  imgAutoFound: 'Nous avons marqué en rouge {n} zone(s) pouvant contenir un filigrane. Vérifiez : peignez davantage s’il reste quelque chose, ou utilisez « {undo} » / « {clear} » si une marque est fausse. Puis touchez « {remove} ».',
+  imgAutoNone: 'Aucun texte de filigrane n’a été trouvé automatiquement. Peignez vous-même sur le filigrane, puis touchez « {remove} ».',
 
   errBusy: 'Le serveur est occupé. Nouvel essai…',
   errUnavailable: 'Cette partie de l’outil n’est pas disponible sur le serveur pour le moment. Réessayez plus tard.',
@@ -78,7 +80,7 @@ export const fr: Strings = {
   step1Title: 'Choisissez le type de fichier',
   step1Desc: 'Choisissez Image, PDF, Word ou Vidéo et ajoutez votre fichier. Plusieurs PDF ou Word peuvent être traités à la fois.',
   step2Title: 'Marquez ou laissez-le chercher',
-  step2Desc: 'Sur les photos, peignez sur le filigrane ; sur les vidéos, tracez un cadre. Les filigranes PDF et Word sont trouvés automatiquement.',
+  step2Desc: 'Photos et vidéos : l’outil marque le filigrane pour vous ; vérifiez-le, peignez ou tracez davantage si besoin. Les filigranes PDF et Word sont trouvés automatiquement.',
   step3Title: 'Téléchargez',
   step3Desc: 'Vérifiez le résultat et téléchargez-le. Le reste de votre fichier reste exactement identique.',
   faqTitle: 'Questions fréquentes',
@@ -89,7 +91,7 @@ export const fr: Strings = {
   faq3Q: 'Quels filigranes PDF et Word peut-il supprimer ?',
   faq3A: 'Word : filigranes texte et image ajoutés via Création > Filigrane. PDF : filigranes ajoutés par Acrobat et d’autres éditeurs, calques et annotations de filigrane, et filigranes des PDF exportés depuis Word. Si le filigrane est imprimé dans une page scannée, utilisez l’onglet Image.',
   faq4Q: 'Mes fichiers sont-ils en sécurité ?',
-  faq4A: 'Les PDF et Word ne quittent jamais votre appareil. Pour les photos, seule la zone marquée est envoyée puis supprimée juste après. Les vidéos sont supprimées automatiquement après téléchargement. Rien n’est conservé ni partagé.',
+  faq4A: 'Les fichiers PDF et Word ne quittent jamais votre appareil. Pour les photos, une petite copie est analysée sur notre serveur pour trouver le filigrane, et seule la zone marquée est envoyée pour le retrait ; les deux sont supprimées juste après. Les vidéos sont supprimées automatiquement après le téléchargement. Rien n’est conservé ni partagé.',
   faq5Q: 'Puis-je supprimer le filigrane de n’importe quel fichier ?',
   faq5A: 'Utilisez l’outil uniquement pour vos fichiers ou ceux que vous avez le droit de modifier, par exemple pour enlever un tampon BROUILLON, votre ancien logo ou une marque sur votre propre photo. Supprimer le filigrane de quelqu’un d’autre pour utiliser son travail peut enfreindre le droit d’auteur.',
 

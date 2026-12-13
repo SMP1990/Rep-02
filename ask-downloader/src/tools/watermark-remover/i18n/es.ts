@@ -24,7 +24,7 @@ export const es: Strings = {
   remove: 'Quitar',
   working: 'Procesando…',
   privacyLocal: 'Tu archivo se procesa en tu navegador. Nunca se sube.',
-  privacyServer: 'Solo la zona que marcaste se envía a nuestro servidor, se procesa y se borra al instante. No se guarda nada.',
+  privacyServer: 'Para encontrar la marca de agua, se revisa en nuestro servidor una copia pequeña de tu foto; para quitarla solo se envía la zona que marcaste. Ambas se borran al instante. No se guarda nada.',
   privacyVideo: 'Tu vídeo se procesa en nuestro servidor y se borra automáticamente después de descargarlo.',
 
   imgHow: 'Pinta sobre la marca de agua y toca Quitar.',
@@ -66,6 +66,8 @@ export const es: Strings = {
   vidAutoNone: 'No se encontró automáticamente ninguna marca de agua fija. Dibuja tú un recuadro sobre ella.',
   vidAutoStill: 'Este vídeo casi no se mueve, así que la marca de agua no se puede encontrar automáticamente. Dibuja tú un recuadro sobre ella.',
   vidAutoBtn: 'Buscar la marca de agua automáticamente',
+  imgAutoFound: 'Marcamos en rojo {n} posible(s) zona(s) con marca de agua. Revísalas: pinta más si queda algo, o usa «{undo}» / «{clear}» si una marca está mal. Luego toca «{remove}».',
+  imgAutoNone: 'No se encontró automáticamente texto de marca de agua. Pinta tú sobre la marca de agua y luego toca «{remove}».',
 
   errBusy: 'El servidor está ocupado. Reintentando…',
   errUnavailable: 'Esta parte de la herramienta no está disponible en el servidor ahora. Inténtalo más tarde.',
@@ -78,7 +80,7 @@ export const es: Strings = {
   step1Title: 'Elige el tipo de archivo',
   step1Desc: 'Elige Imagen, PDF, Word o Vídeo y añade tu archivo. Puedes procesar varios PDF o Word a la vez.',
   step2Title: 'Marca o deja que la encuentre',
-  step2Desc: 'En fotos pinta sobre la marca; en vídeos dibuja un recuadro. Las marcas de PDF y Word se encuentran solas.',
+  step2Desc: 'Fotos y vídeos: la herramienta marca la marca de agua por ti; revísala y pinta o dibuja más si hace falta. Las marcas de agua de PDF y Word se encuentran automáticamente.',
   step3Title: 'Descarga',
   step3Desc: 'Revisa el resultado y descárgalo. El resto de tu archivo queda exactamente igual.',
   faqTitle: 'Preguntas frecuentes',
@@ -89,7 +91,7 @@ export const es: Strings = {
   faq3Q: '¿Qué marcas de PDF y Word puede quitar?',
   faq3A: 'Word: marcas de texto e imagen añadidas con Diseño > Marca de agua. PDF: marcas añadidas por Acrobat y otros editores, capas y anotaciones de marca de agua, y marcas de PDF exportados desde Word. Si la marca está impresa en una página escaneada, usa la pestaña Imagen.',
   faq4Q: '¿Mis archivos están seguros?',
-  faq4A: 'Los PDF y Word nunca salen de tu dispositivo. De las fotos solo se envía la zona marcada y se borra justo después. Los vídeos se borran automáticamente tras descargarlos. No se guarda ni se comparte nada.',
+  faq4A: 'Los archivos PDF y Word nunca salen de tu dispositivo. En las fotos, una copia pequeña se revisa en nuestro servidor para encontrar la marca de agua y solo la zona marcada se envía para quitarla; ambas se borran justo después. Los vídeos se borran automáticamente después de descargarlos. No se guarda ni se comparte nada.',
   faq5Q: '¿Puedo quitar la marca de agua de cualquier archivo?',
   faq5A: 'Usa la herramienta solo con tus propios archivos o con archivos que tengas derecho a editar, por ejemplo para quitar un sello de BORRADOR, tu logo antiguo o una marca en tu propia foto. Quitar la marca de otra persona para usar su obra puede infringir la ley de derechos de autor.',
 

@@ -1,7 +1,9 @@
-// Image tab: paint over the watermark, the server's AI fills it in.
-import { useRef, useState } from 'react';
-import { Download, Eraser, Eye, ImagePlus, Loader2, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react';
-import type { Strings } from '../i18n/en';
+// Image tab: the tool marks text watermarks itself (server finds text on a
+// small copy), the visitor checks or paints more, the server's AI fills it in.
+import { useEffect, useRef, useState } from 'react';
+import { Download, Eraser, Eye, ImagePlus, Loader2, RotateCcw, ScanSearch, ShieldCheck, Wand2 } from 'lucide-react';
+import { fill, type Strings } from '../i18n/en';
+import { findWatermarkText } from '../lib/findText';
 import { inpaint, toBlob } from '../lib/inpaint';
 import { cleanName, download, maxPixels } from '../lib/files';
 import Drop from './Drop';
@@ -39,6 +41,33 @@ export default function ImagePanel({ t }: { t: Strings }) {
   const [peek, setPeek] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const painter = useRef<PainterHandle>(null);
+  const [finding, setFinding] = useState(false);
+  const findRun = useRef(0);
+
+  // Find text watermarks and mark them; the visitor checks the marks.
+  const autoFind = async (p: Photo) => {
+    const run = ++findRun.current;
+    setFinding(true);
+    try {
+      const boxes = await findWatermarkText(p.work);
+      if (run !== findRun.current) return;
+      const names = { undo: t.undo, clear: t.clear, remove: t.removeImg };
+      if (boxes.length) painter.current?.markBoxes(boxes);
+      const text = boxes.length ? fill(t.imgAutoFound, { ...names, n: boxes.length }) : fill(t.imgAutoNone, names);
+      setMsg({ text: p.scaled ? `${t.imgScaled} ${text}` : text });
+    } catch (e: any) {
+      if (run !== findRun.current) return;
+      const m = e?.message;
+      setMsg({ text: m === 'busy' ? t.errBusy : m === 'unavailable' ? t.errUnavailable : m === 'network' ? t.errNetwork : t.errFailed, bad: true });
+    } finally {
+      if (run === findRun.current) setFinding(false);
+    }
+  };
+  useEffect(() => {
+    if (photo) autoFind(photo);
+    return () => { findRun.current++; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photo]);
 
   const open = async (files: File[]) => {
     const f = files[0];
@@ -100,6 +129,9 @@ export default function ImagePanel({ t }: { t: Strings }) {
           {t.brush}
           <input type="range" min={6} max={120} value={brush} onChange={(e) => setBrush(+e.target.value)} className="flex-1 accent-[#6d46b8]" />
         </label>
+        <button type="button" className={SOFT} onClick={() => photo && autoFind(photo)} disabled={busy || finding}>
+          {finding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ScanSearch className="h-4 w-4" aria-hidden="true" />}{t.vidAutoBtn}
+        </button>
         <button type="button" className={SOFT} onClick={() => painter.current?.undo()} disabled={busy}><RotateCcw className="h-4 w-4" aria-hidden="true" />{t.undo}</button>
         <button type="button" className={SOFT} onClick={() => { painter.current?.clear(); setPainted(false); }} disabled={busy}><Eraser className="h-4 w-4" aria-hidden="true" />{t.clear}</button>
         <button
@@ -116,7 +148,7 @@ export default function ImagePanel({ t }: { t: Strings }) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className={MAIN} onClick={run} disabled={busy || !painted}>
+        <button type="button" className={MAIN} onClick={run} disabled={busy || finding || !painted}>
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Wand2 className="h-5 w-5" aria-hidden="true" />}
           {busy ? t.working : t.removeImg}
         </button>
@@ -124,6 +156,7 @@ export default function ImagePanel({ t }: { t: Strings }) {
         <button type="button" className={`${SOFT} px-5 py-3`} onClick={() => { setPhoto(null); setMsg(null); }} disabled={busy}>{t.another}</button>
       </div>
       <div role="status" aria-live="polite">
+        {finding && <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[#4b2e83] dark:text-[#d1b9f7]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t.vidAutoWorking}</p>}
         {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${msg.bad ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-[#f1e9fb] text-[#4b2e83] dark:bg-[#261b3b] dark:text-[#d1b9f7]'}`}>{msg.text}</p>}
       </div>
       <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400"><ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{t.privacyServer}</p>
