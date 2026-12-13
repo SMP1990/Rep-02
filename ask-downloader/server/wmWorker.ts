@@ -68,7 +68,9 @@ parentPort!.on('message', async (job: Job) => {
       rgba[p * 4 + 3] = 255;
     }
     const enc = jpeg.encode({ data: rgba, width: w, height: h }, 92).data;
-    const bytes = new Uint8Array(enc.buffer, enc.byteOffset, enc.byteLength);
+    // A copy with its own memory: jpeg-js returns a Buffer from Node's shared
+    // pool, which Node 22+ refuses to transfer ("unsupported type").
+    const bytes = new Uint8Array(enc);
     parentPort!.postMessage({ id: job.id, jpeg: bytes }, [bytes.buffer]);
   } catch (err: any) {
     parentPort!.postMessage({ id: job.id, error: 'failed', message: String(err?.message || err) });
