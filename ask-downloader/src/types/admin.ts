@@ -31,6 +31,7 @@ export type RouteType =
   | 'grade-calculator'
   | 'image-compressor'
   | 'dns-checker'
+  | 'dns-leak-test'
   | 'watermark-remover'
   | 'public-sounds'
   | 'public-sound'

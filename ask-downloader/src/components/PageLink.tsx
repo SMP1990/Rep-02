@@ -21,6 +21,7 @@ export const ROUTE_PATHS = {
   'grade-calculator': '/grade-calculator-swift-score',
   'image-compressor': '/image-compressor',
   'dns-checker': '/dns-checker',
+  'dns-leak-test': '/dns-leak-test',
   'watermark-remover': '/watermark-remover',
   'public-sounds': '/sounds',
   'report-content': '/report-content',

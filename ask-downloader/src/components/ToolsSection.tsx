@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ChevronsRight, Wand2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronsRight, Wand2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { fill } from '../utils/i18n.ts';
-import { TOOL_TILES, type ToolTile } from '../config/tools.ts';
+import { HOME_TILES, MORE_TILES, type ToolTile } from '../config/tools.ts';
 import { PageLink, ROUTE_PATHS } from './PageLink';
 import { useAdmin } from '../context/AdminContext.tsx';
 import { ToolsIconGrid } from './ToolsIconGrid.tsx';
@@ -21,10 +21,15 @@ import { ToolsIconGrid } from './ToolsIconGrid.tsx';
  * Below sm (small phones) only the badge of the heading shows and the cards
  * give way to ToolsIconGrid, so the downloader and every tool fit on the
  * first screen. The cards keep their layout from sm up.
+ *
+ * Only HOME_TILES (8) show at first. MORE_TILES sit behind "More tools": on
+ * phones a small link on the badge line (so the first screen keeps its
+ * height), from sm up a button under the cards. Their links are always in
+ * the page (`hidden` until opened).
  */
 const PER_PAGE = 4;
 const PAGES: ToolTile[][] = [];
-for (let i = 0; i < TOOL_TILES.length; i += PER_PAGE) PAGES.push(TOOL_TILES.slice(i, i + PER_PAGE));
+for (let i = 0; i < HOME_TILES.length; i += PER_PAGE) PAGES.push(HOME_TILES.slice(i, i + PER_PAGE));
 
 export const ToolsSection: React.FC = () => {
   const { t, currentLangInfo } = useLanguage();
@@ -33,6 +38,7 @@ export const ToolsSection: React.FC = () => {
   const words = t.toolsHub;
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  const [showMore, setShowMore] = useState(false);
 
   // scrollLeft is negative in right-to-left pages, hence abs / the sign.
   const onScroll = () => {
@@ -80,6 +86,20 @@ export const ToolsSection: React.FC = () => {
     </PageLink>
   );
 
+  // "More tools" / "Fewer tools": opens the tiles behind it (both sizes share the state).
+  const moreToggle = (size: string, controls: string) => (
+    <button
+      type="button"
+      onClick={() => setShowMore((v) => !v)}
+      aria-expanded={showMore}
+      aria-controls={controls}
+      className={`${size} inline-flex items-center gap-1 font-bold text-[#6d46b8] dark:text-[#d1b9f7] hover:underline underline-offset-4 shrink-0`}
+    >
+      {showMore ? words.fewerTools : words.moreTools}
+      <ChevronDown aria-hidden="true" className={`w-4 h-4 transition-transform duration-200 ${showMore ? 'rotate-180' : ''}`} />
+    </button>
+  );
+
   const soonTile = (Icon: ToolTile['icon']) => (
     <div
       className="flex flex-col h-full rounded-2xl p-4 sm:p-5 border-2 border-dashed border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-[#181224]/40"
@@ -94,15 +114,19 @@ export const ToolsSection: React.FC = () => {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-2 sm:py-6">
-      <div className="text-center mb-2.5 sm:mb-8">
+      <div className="text-center mb-2.5 sm:mb-8 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6d46b8] dark:text-[#d1b9f7] bg-[#f1e9fb] dark:bg-[#261b3b] px-3 py-1 rounded-full mb-3 max-sm:mb-0">
           <Wand2 className="w-3 h-3" aria-hidden="true" />
           {words.badge}
         </span>
         <h2 className="max-sm:sr-only text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{words.title}</h2>
         <p className="max-sm:hidden text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-xl mx-auto">{words.subtitle}</p>
+        {MORE_TILES.length > 0 && moreToggle('sm:hidden text-xs', 'tools-more-phone')}
       </div>
-      <ToolsIconGrid words={words} onOpen={setCurrentRoute} />
+      <ToolsIconGrid words={words} tiles={HOME_TILES} onOpen={setCurrentRoute} />
+      {MORE_TILES.length > 0 && (
+        <ToolsIconGrid words={words} tiles={MORE_TILES} id="tools-more-phone" hidden={!showMore} onOpen={setCurrentRoute} />
+      )}
       <div
         ref={scroller}
         onScroll={onScroll}
@@ -120,6 +144,17 @@ export const ToolsSection: React.FC = () => {
           </ul>
         ))}
       </div>
+
+      {MORE_TILES.length > 0 && (
+        <>
+          <ul id="tools-more" hidden={!showMore} className="max-sm:hidden grid grid-cols-2 gap-3 mt-3 md:grid-cols-4 md:gap-5 md:mt-5">
+            {MORE_TILES.map((tool) => (
+              <li key={tool.id}>{liveTile(tool, tool.icon)}</li>
+            ))}
+          </ul>
+          <div className="max-sm:hidden mt-5 flex justify-center">{moreToggle('text-sm', 'tools-more')}</div>
+        </>
+      )}
 
       {/* Phone-only pager: swipe hint, arrows and dots. */}
       {PAGES.length > 1 && (

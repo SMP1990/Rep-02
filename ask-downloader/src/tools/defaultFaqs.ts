@@ -10,6 +10,7 @@ import { en as ageCalculator } from './age-calculator/i18n/en';
 import { en as wordCounter } from './word-counter/i18n/en';
 import { en as imageCompressor } from './image-compressor/i18n/en';
 import { en as dnsChecker } from './dns-checker/i18n/en';
+import { en as dnsLeakTest } from './dns-leak-test/i18n/en';
 import { en as watermarkRemover } from './watermark-remover/i18n/en';
 import { en as gradeCalculator } from './grade-calculator/i18n/en';
 
@@ -35,6 +36,7 @@ const ENGLISH: Record<string, object> = {
   'word-counter': wordCounter,
   'image-compressor': imageCompressor,
   'dns-checker': dnsChecker,
+  'dns-leak-test': dnsLeakTest,
   'watermark-remover': watermarkRemover,
   'grade-calculator': gradeCalculator,
 };

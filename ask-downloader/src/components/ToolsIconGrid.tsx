@@ -1,5 +1,5 @@
 import React from 'react';
-import { TOOL_TILES } from '../config/tools.ts';
+import { TOOL_TILES, type ToolTile } from '../config/tools.ts';
 import { PageLink, ROUTE_PATHS } from './PageLink';
 
 /**
@@ -7,13 +7,18 @@ import { PageLink, ROUTE_PATHS } from './PageLink';
  * 4 per row, so all tools fit on the first screen together with the
  * downloader. From sm up ToolsSection shows its usual cards instead.
  * Opening a tool works exactly like the cards (same route / full load).
+ * ToolsSection renders it twice: the home tiles, and the "More tools" ones
+ * (with `hidden` until the visitor opens them; links stay in the page).
  */
 export const ToolsIconGrid: React.FC<{
   words: Record<string, string>;
+  tiles: ToolTile[];
+  id?: string;
+  hidden?: boolean;
   onOpen: (route: NonNullable<(typeof TOOL_TILES)[number]['route']>) => void;
-}> = ({ words, onOpen }) => (
-  <ul className="sm:hidden grid grid-cols-4 gap-x-2 gap-y-2">
-    {TOOL_TILES.filter((tool) => tool.route).map((tool) => {
+}> = ({ words, tiles, id, hidden, onOpen }) => (
+  <ul id={id} hidden={hidden} className="sm:hidden grid grid-cols-4 gap-x-2 gap-y-2">
+    {tiles.filter((tool) => tool.route).map((tool) => {
       const Icon = tool.icon;
       const href = ROUTE_PATHS[tool.route!];
       return (

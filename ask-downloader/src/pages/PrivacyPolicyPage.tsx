@@ -21,7 +21,7 @@ export const PrivacyPolicyPage: React.FC = () => {
   // the header is set to; only the icons and the layout stay in the code.
   const sections = [
     { icon: Database, title: p.s1Title, body: [p.s1p1, p.s1p2] },
-    { icon: Server, title: p.s2Title, body: [p.s2p1, p.s2p2] },
+    { icon: Server, title: p.s2Title, body: [p.s2p1, p.s2p2, p.s2p3] },
     { icon: Cookie, title: p.s3Title, body: [p.s3p1, p.s3p2] },
     { icon: ShieldCheck, title: p.s4Title, body: [p.s4p1] },
   ];

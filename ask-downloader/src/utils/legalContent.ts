@@ -31,7 +31,7 @@ export function builtInLegalSections(page: LegalPageKey, dict: any): LegalSectio
     const p = dict.privacyPage || {};
     return [
       { title: p.s1Title, body: `${p.s1p1}\n\n${p.s1p2}` },
-      { title: p.s2Title, body: `${p.s2p1}\n\n${p.s2p2}` },
+      { title: p.s2Title, body: `${p.s2p1}\n\n${p.s2p2}\n\n${p.s2p3}` },
       { title: p.s3Title, body: `${p.s3p1}\n\n${p.s3p2}` },
       { title: p.s4Title, body: p.s4p1 },
     ];

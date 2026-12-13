@@ -246,6 +246,9 @@ export function parseCurrentLocation(
   if (rawPath === '/watermark-remover') {
     return { route: 'watermark-remover', slug: null, language: null };
   }
+  if (rawPath === '/dns-leak-test') {
+    return { route: 'dns-leak-test', slug: null, language: null };
+  }
   if (rawPath === '/dns-checker') {
     return { route: 'dns-checker', slug: null, language: null };
   }
@@ -965,6 +968,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           window.history.pushState(null, '', '/grade-calculator-swift-score');
         } else if (route === 'watermark-remover') {
           window.history.pushState(null, '', '/watermark-remover');
+        } else if (route === 'dns-leak-test') {
+          window.history.pushState(null, '', '/dns-leak-test');
         } else if (route === 'dns-checker') {
           window.history.pushState(null, '', '/dns-checker');
         } else if (route === 'image-compressor') {

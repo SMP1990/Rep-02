@@ -42,6 +42,7 @@ import { syncPageTranslations, readTranslations, translationsForEditor, saveTran
 import { gaId, GA_CSP, gaHeadTags, gaInitScript } from './server/analytics.ts';
 import { registerBgRoutes, prefetchBgModels } from './server/bgRoutes.ts';
 import { registerDnsRoutes } from './server/dns/routes.ts';
+import { registerDnsLeakRoutes } from './server/dns/leak.ts';
 import { registerWmRoutes, prefetchWmModel } from './server/wmRoutes.ts';
 import { registerSoundsRoutes } from './server/soundsRoutes.ts';
 import { adminSessions } from './server/adminSessions.ts';
@@ -612,6 +613,7 @@ app.use('/api/', rateLimiter);
 // Background Remover on the server (server/bgRemover.ts).
 registerBgRoutes(app);
 registerDnsRoutes(app);
+registerDnsLeakRoutes(app);
 registerWmRoutes(app);
 
 /**

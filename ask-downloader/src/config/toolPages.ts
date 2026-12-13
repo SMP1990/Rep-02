@@ -94,6 +94,15 @@ export const TOOL_PAGE_LIST: ToolPage[] = [
       'Check A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records on 16 public DNS servers worldwide and compare them with the true answer from the domain\'s own name servers. Free.',
     keywords: 'dns checker, dns propagation checker, dns lookup, check dns records, mx lookup, txt record lookup, nameserver lookup, whats my dns',
   },
+  {
+    id: 'dns-leak-test',
+    path: '/dns-leak-test',
+    name: 'DNS Leak Test',
+    seoTitle: 'DNS Leak Test - Check if Your VPN Leaks DNS',
+    seoDescription:
+      'Free DNS leak test: see which DNS servers your device really uses, with their network and location, and check whether your VPN leaks your DNS requests. No sign-up.',
+    keywords: 'dns leak test, vpn dns leak test, dns leak check, check dns leak, what dns server am i using, vpn leak test, dns leak',
+  },
 ];
 
 /** What the admin set for one tool. Empty fields mean "use the default". */

@@ -6,6 +6,8 @@ import { buildWebPageSchema, buildBreadcrumbSchema, buildFaqSchema } from '../ut
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { useToolSeo } from '../tools/shared/useToolSeo.ts';
 import RelatedTools from '../tools/shared/RelatedTools.tsx';
+import { RouteLink } from '../components/PageLink.tsx';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import DnsChecker from '../tools/dns-checker/components/DnsChecker.tsx';
 import Guide, { faqItems } from '../tools/dns-checker/components/Guide.tsx';
 import { toolStrings } from '../tools/dns-checker/i18n/index.ts';
@@ -18,7 +20,7 @@ const PATH = '/dns-checker';
  * asks public DNS servers and the domain's own name servers; nothing stored.
  */
 export const DnsCheckerPage: React.FC = () => {
-  const { t, currentLang } = useLanguage();
+  const { t, currentLang, currentLangInfo } = useLanguage();
 
   const words = toolStrings(currentLang);
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -65,6 +67,20 @@ export const DnsCheckerPage: React.FC = () => {
           <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300">{words.subtitle}</p>
         </div>
         <DnsChecker t={words} lang={currentLang} />
+        {/* Next step for VPN users: the DNS Leak Test (its words come from the home tile). */}
+        <div className="mx-auto mt-5 w-full max-w-5xl px-4">
+          <RouteLink
+            route="dns-leak-test"
+            className="group flex items-center gap-3 rounded-2xl border border-[#e9dcf7] bg-white/70 p-4 transition hover:border-[#a78bda] dark:border-[#2c2142] dark:bg-[#17112a]"
+          >
+            <ShieldCheck className="h-6 w-6 shrink-0 text-[#6d46b8] dark:text-[#d1b9f7]" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-sm">
+              <span className="font-bold text-slate-900 dark:text-white">{t.toolsHub?.dnsLeakTitle}</span>
+              <span className="block text-slate-600 dark:text-slate-400">{t.toolsHub?.dnsLeakDesc}</span>
+            </span>
+            <ArrowRight className={`h-4 w-4 shrink-0 text-[#6d46b8] dark:text-[#d1b9f7] ${currentLangInfo?.dir === 'rtl' ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </RouteLink>
+        </div>
         <Guide t={words} faq={seo.faq} />
         <RelatedTools current="dns-checker" title={words.moreTools} />
       </main>
