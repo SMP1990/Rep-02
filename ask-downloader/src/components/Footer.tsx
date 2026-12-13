@@ -81,10 +81,9 @@ export const Footer: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="relative bg-[#341d5b] dark:bg-gradient-to-r dark:from-[#261343] dark:via-[#422170] dark:to-[#6e2954] text-white rounded-[28px] sm:rounded-[36px] shadow-2xl shadow-[#5c339c]/25 overflow-hidden border border-white/20 p-6 sm:p-8 md:p-10"
+          className="relative bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-[28px] sm:rounded-[36px] shadow-lg shadow-purple-500/20 overflow-hidden border border-white/20 p-6 sm:p-8 md:p-10"
         >
-          <div className="absolute -top-24 -left-24 w-72 h-72 bg-[#e6799f]/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-[#a78bda]/25 rounded-full blur-3xl pointer-events-none" />
+          {/* Same gradient as the home page heading box (owner 2026-12-13). */}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
             <div className="lg:col-span-5 flex justify-center lg:justify-start items-center relative">
@@ -130,6 +129,7 @@ export const Footer: React.FC = () => {
 
                   <input
                     type="email"
+                    data-on-gradient
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -141,7 +141,7 @@ export const Footer: React.FC = () => {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-white dark:bg-[#181224] hover:bg-[#fff5f8] text-[#3a1d63] hover:text-[#993b77] font-bold text-xs sm:text-sm shadow-md transition-all shrink-0 cursor-pointer"
+                    className="px-6 py-2.5 rounded-full bg-[#fff] hover:bg-[#fff5f8] text-[#3a1d63] hover:text-[#993b77] font-bold text-xs sm:text-sm shadow-md transition-all shrink-0 cursor-pointer"
                   >
                     {t.footer?.subscribeBtn || 'Subscribe'}
                   </motion.button>

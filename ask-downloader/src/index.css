@@ -151,6 +151,17 @@ html.dark textarea::placeholder {
   color: #796b92 !important;
 }
 
+/* Inputs that sit on a coloured gradient (newsletter box) stay see-through. */
+html.dark input[data-on-gradient]:not([type="checkbox"]):not([type="radio"]),
+html.dark input[data-on-gradient]:not([type="checkbox"]):not([type="radio"]):focus {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+html.dark input[data-on-gradient]::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
 html.dark input:focus,
 html.dark textarea:focus,
 html.dark select:focus {
