@@ -219,7 +219,7 @@ export const DownloadProgressBar: React.FC<DownloadProgressBarProps> = ({
         </div>
 
         {/* Card Body */}
-        <div className="p-4 space-y-3.5">
+        <div className="p-3 space-y-2.5">
           {/* Video Mini Preview & Meta */}
           <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
             <div className="relative w-16 h-11 shrink-0 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-700">
