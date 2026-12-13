@@ -35,6 +35,7 @@ export const ja: Strings = {
   sameCountry: '同じ国',
   otherCountry: '別の国',
   groupCount: '{n}台',
+  groupCountOne: '1台',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'VPNのDNSリークをテストする方法',

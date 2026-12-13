@@ -15,12 +15,15 @@ const RED = 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:
 export default function Results({ t, lang, result }: { t: Strings; lang: string; result: LeakResult }) {
   const country = useCountryName(lang);
   const verdict = verdictOf(result);
+  // "Tzulo Inc." + the sentence's own "." would read "Inc.." (owner, 2026-12-14);
+  // only a doubled dot is cut, so "(Tzulo Inc.)" keeps its dot.
+  const tidy = (text: string) => text.replace(/(?<!\.)\.\.(?!\.)/g, '.');
   const ownNames = [...new Set(result.ips.map(ispName))].join(', ');
   const homeCountries = [...homeOf(result).countries].map((cc) => country(cc)).join(', ');
 
   const box = {
-    same: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: fill(t.verdictSameDesc, { list: ownNames }) },
-    country: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: fill(t.verdictCountryDesc, { list: otherNetworks(result).join(', '), country: homeCountries }) },
+    same: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: tidy(fill(t.verdictSameDesc, { list: ownNames })) },
+    country: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: tidy(fill(t.verdictCountryDesc, { list: otherNetworks(result).join(', '), country: homeCountries })) },
     other: { cls: AMBER, Icon: ShieldAlert, title: t.verdictOther, desc: fill(t.verdictOtherDesc, { list: abroadCountries(result).map((cc) => country(cc)).join(', '), country: homeCountries }) },
     none: { cls: RED, Icon: CircleAlert, title: t.verdictNone, desc: t.verdictNoneDesc },
   }[verdict];

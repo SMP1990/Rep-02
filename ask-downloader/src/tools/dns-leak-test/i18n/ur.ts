@@ -35,6 +35,7 @@ export const ur: Strings = {
   sameCountry: 'وہی ملک',
   otherCountry: 'دوسرا ملک',
   groupCount: '{n} سرورز',
+  groupCountOne: '1 سرور',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'اپنے VPN کا DNS لیک ٹیسٹ کیسے کریں',

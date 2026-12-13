@@ -35,6 +35,7 @@ export const ru: Strings = {
   sameCountry: 'Та же страна',
   otherCountry: 'Другая страна',
   groupCount: 'серверов: {n}',
+  groupCountOne: '1 сервер',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Как проверить VPN на утечку DNS',

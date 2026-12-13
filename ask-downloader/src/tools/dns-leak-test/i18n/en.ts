@@ -36,6 +36,7 @@ export const en = {
   sameCountry: 'Same country',
   otherCountry: 'Other country',
   groupCount: '{n} servers',
+  groupCountOne: '1 server',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'How to test your VPN for a DNS leak',

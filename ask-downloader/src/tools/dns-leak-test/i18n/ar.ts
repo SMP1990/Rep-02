@@ -35,6 +35,7 @@ export const ar: Strings = {
   sameCountry: 'البلد نفسه',
   otherCountry: 'بلد آخر',
   groupCount: '{n} خوادم',
+  groupCountOne: 'خادم واحد',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'كيف تختبر شبكة VPN بحثاً عن تسرّب DNS',

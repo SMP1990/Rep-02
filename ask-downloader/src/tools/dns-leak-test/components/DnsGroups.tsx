@@ -22,7 +22,8 @@ export default function DnsGroups({ t, lang, result }: { t: Strings; lang: strin
     <ul className="mt-3 space-y-2">
       {groupDns(result).map((g) => {
         const countries = [...new Set(g.rows.map((r) => country(r.cc, r.country)).filter(Boolean))];
-        const cities = [...new Set(g.rows.map((r) => r.city).filter(Boolean))];
+        // A city with the country's own name (Hong Kong, Singapore) is not repeated.
+        const cities = [...new Set(g.rows.filter((r) => r.city && r.city !== r.country && r.city !== country(r.cc, r.country)).map((r) => r.city))];
         const places = countries.length > 1 ? countries : cities.length ? cities : countries;
         const shown = places.slice(0, MAX_PLACES).join(', ') + (places.length > MAX_PLACES ? ` +${places.length - MAX_PLACES}` : '');
         const where = countries.length === 1 && places !== countries ? `${shown} (${countries[0]})` : shown;
@@ -35,7 +36,7 @@ export default function DnsGroups({ t, lang, result }: { t: Strings; lang: strin
                     <bdi dir="ltr" className="font-bold text-slate-900 dark:text-white">{g.name}</bdi>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${badge[g.tag].cls}`}>{badge[g.tag].label}</span>
                     <span className="rounded-full bg-[#f1e9fb] px-2 py-0.5 text-[11px] font-bold text-[#6d46b8] dark:bg-[#261b3b] dark:text-[#d1b9f7]">
-                      {fill(t.groupCount, { n: g.rows.length })}
+                      {g.rows.length === 1 ? t.groupCountOne : fill(t.groupCount, { n: g.rows.length })}
                     </span>
                   </span>
                   <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{where || '-'}</span>

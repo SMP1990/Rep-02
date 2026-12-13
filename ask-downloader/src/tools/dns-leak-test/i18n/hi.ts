@@ -35,6 +35,7 @@ export const hi: Strings = {
   sameCountry: 'वही देश',
   otherCountry: 'दूसरा देश',
   groupCount: '{n} सर्वर',
+  groupCountOne: '1 सर्वर',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'अपने VPN का DNS लीक टेस्ट कैसे करें',

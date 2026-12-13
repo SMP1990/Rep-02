@@ -35,6 +35,7 @@ export const fr: Strings = {
   sameCountry: 'Même pays',
   otherCountry: 'Autre pays',
   groupCount: '{n} serveurs',
+  groupCountOne: '1 serveur',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Comment tester votre VPN contre les fuites DNS',

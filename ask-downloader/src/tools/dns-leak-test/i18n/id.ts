@@ -35,6 +35,7 @@ export const id: Strings = {
   sameCountry: 'Negara sama',
   otherCountry: 'Negara lain',
   groupCount: '{n} server',
+  groupCountOne: '1 server',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Cara menguji kebocoran DNS pada VPN Anda',
