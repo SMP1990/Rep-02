@@ -93,7 +93,7 @@ export const ToolsSection: React.FC = () => {
   );
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 sm:py-6">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-2 sm:py-6">
       <div className="text-center mb-2.5 sm:mb-8">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6d46b8] dark:text-[#d1b9f7] bg-[#f1e9fb] dark:bg-[#261b3b] px-3 py-1 rounded-full mb-3 max-sm:mb-0">
           <Wand2 className="w-3 h-3" aria-hidden="true" />

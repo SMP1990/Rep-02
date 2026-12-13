@@ -255,7 +255,8 @@ export const PublicHomePage: React.FC = () => {
         transition={{ duration: 0.5, ease: 'easeOut' }}
         className="relative z-10 pt-4 sm:pt-12 pb-1 sm:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center"
       >
-        <div className="max-w-3xl mx-auto space-y-4">
+        {/* Top badge: desktop/tablet only (phones: hidden, so the tools come up). */}
+        <div className="hidden sm:block max-w-3xl mx-auto space-y-4">
           <motion.div
             initial={fromShell ? false : { scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -269,7 +270,7 @@ export const PublicHomePage: React.FC = () => {
 
         {/* The heading sits in a box as wide as the downloader card below it,
             in the same colours as that card's "All Platforms" header. */}
-        <div className="max-w-6xl mx-auto mt-3 sm:mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-3 py-3 sm:px-8 sm:py-7 shadow-lg shadow-purple-500/20">
+        <div className="max-w-6xl mx-auto sm:mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-3 py-3 sm:px-8 sm:py-7 shadow-lg shadow-purple-500/20">
           <motion.h1
             initial={fromShell ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -379,7 +380,7 @@ export const PublicHomePage: React.FC = () => {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.6 }}
         id="section-tools" data-gsap-scope
-        className="relative z-10 pt-0 pb-6 sm:py-6 max-w-7xl mx-auto w-full max-sm:order-first"
+        className="relative z-10 pt-0 pb-0 sm:py-6 max-w-7xl mx-auto w-full max-sm:order-first"
       >
         <ToolsSection />
       </motion.section>

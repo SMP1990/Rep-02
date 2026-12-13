@@ -58,9 +58,9 @@ export function heroShellHtml(landingContent: any): string {
     `<div id="hero-shell" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;z-index:70" class="min-h-screen bg-[#f6f0f4] dark:bg-[#0e0a17] text-[#2e2440] dark:text-[#f4eefb]">` +
     `<div class="w-full bg-white/90 dark:bg-[#181224]/90 border-b border-[#eae3ee]/80 dark:border-[#2e1d4d]/80"><div class="h-16 sm:h-20"></div></div>` +
     `<section class="relative z-10 pt-4 sm:pt-12 pb-1 sm:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center">` +
-    `<div class="max-w-3xl mx-auto space-y-4"><div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#f1e9fb] dark:bg-[#261b3b] text-[#6d46b8] dark:text-[#d1b9f7] border border-[#a78bda]/30 shadow-2xs">` +
+    `<div class="hidden sm:block max-w-3xl mx-auto space-y-4"><div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#f1e9fb] dark:bg-[#261b3b] text-[#6d46b8] dark:text-[#d1b9f7] border border-[#a78bda]/30 shadow-2xs">` +
     `<span class="w-4 h-4 inline-block"></span><span>${esc(badge)}</span></div></div>` +
-    `<div class="max-w-6xl mx-auto mt-3 sm:mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-3 py-3 sm:px-8 sm:py-7 shadow-lg shadow-purple-500/20">` +
+    `<div class="max-w-6xl mx-auto sm:mt-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-3 py-3 sm:px-8 sm:py-7 shadow-lg shadow-purple-500/20">` +
     `<p style="visibility:hidden" class="font-heading text-lg sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.25] flex flex-wrap items-center justify-center gap-x-2">` +
     `<span>${esc(before)}</span>${platform}${after ? `<span>${esc(after)}</span>` : ''}` +
     `<span class="w-full block mt-1 sm:mt-2 text-sm sm:text-xl md:text-2xl font-bold text-white/90">${esc(EN_TITLE_HIGHLIGHT)}</span>` +
