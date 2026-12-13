@@ -399,7 +399,7 @@ export const enTranslation = {
     s2Title: 'What We Don’t Store',
     s2p1: 'We do not host, cache, or keep a copy of the videos or audio files you download. Media is streamed directly from the original platform’s own content delivery network (CDN) to your device — our server only relays the connection.',
     s2p2: 'We never sell or share your personal information with advertisers or data brokers.',
-    s2p3: 'The DNS Leak Test sends its test lookups to the free bash.ws test service, which sees your IP address and your DNS servers in order to build the result. We do not store them.',
+    s2p3: 'The DNS Leak Checker sends its test lookups to the free bash.ws test service, which sees your IP address and your DNS servers in order to build the result. We do not store them.',
     s3Title: 'Cookies & Local Storage',
     s3p1: 'The public downloader tool does not use tracking cookies. The only cookie this site sets is a secure, httpOnly session cookie used solely to keep an administrator signed in to the admin dashboard — it is not used to track visitors.',
     s3p2: 'Your language preference, theme (light/dark), and download history are kept in your browser’s local storage on your own device, not on our servers.',

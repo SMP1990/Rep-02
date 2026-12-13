@@ -104,7 +104,7 @@ export const ar: ExtraDict = {
     imgCompDesc: 'صغّر الصور حتى 90% دون فقدان ملحوظ في الجودة.',
     dnsTitle: 'فاحص DNS',
     dnsDesc: 'افحص سجلات DNS حول العالم واعرف الإجابة الصحيحة.',
-    dnsLeakTitle: 'اختبار تسرّب DNS',
+    dnsLeakTitle: 'فاحص تسرّب DNS',
     dnsLeakDesc: 'اعرف خوادم DNS التي تستخدمها وافحص شبكة VPN بحثاً عن تسرّب.',
     moreTools: 'المزيد من الأدوات',
     fewerTools: 'أدوات أقل',

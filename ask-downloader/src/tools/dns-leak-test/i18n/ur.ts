@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const ur: Strings = {
-  title: 'ڈی این ایس لیک ٹیسٹ',
+  title: 'ڈی این ایس لیک چیکر',
   subtitle: 'دیکھیں آپ کا ڈیوائس اصل میں کون سے DNS سرورز استعمال کرتا ہے اور چیک کریں کہ آپ کا VPN آپ کی DNS درخواستیں لیک تو نہیں کر رہا۔ مفت، بغیر سائن اپ۔',
 
   start: 'ٹیسٹ شروع کریں',
@@ -19,8 +19,9 @@ export const ur: Strings = {
 
   verdictSame: 'کوئی DNS لیک نہیں ملا',
   verdictSameDesc: 'آپ کی تمام DNS درخواستیں اسی نیٹ ورک سے جاتی ہیں جس سے آپ کا انٹرنیٹ کنکشن ہے ({list})۔ اگر VPN آن ہے تو آپ کا DNS اسی کے اندر رہتا ہے۔',
-  verdictOther: 'آپ کا DNS کسی دوسرے نیٹ ورک پر جاتا ہے',
-  verdictOtherDesc: 'آپ کی DNS درخواستوں کا جواب {list} دیتا ہے، آپ کے IP ایڈریس کا نیٹ ورک نہیں۔ اگر VPN آن ہے تو یہ DNS لیک ہے۔ VPN کے بغیر یہ عام بات ہے: یہ آپ کے انٹرنیٹ فراہم کنندہ کا یا کسی پبلک DNS سروس کا سرور ہے۔',
+  verdictCountryDesc: 'آپ کی DNS درخواستوں کا جواب {list} دیتا ہے۔ یہ سب {country} میں ہیں، اسی ملک میں جہاں آپ کا IP ایڈریس ہے، اس لیے کوئی DNS درخواست باہر نہیں جاتی۔ اگر VPN آن ہے تو آپ کا DNS VPN کے مقام پر ہی رہتا ہے۔',
+  verdictOther: 'آپ کا DNS کسی دوسرے ملک میں جاتا ہے',
+  verdictOtherDesc: 'آپ کا IP ایڈریس {country} میں ہے، لیکن کچھ DNS سرورز {list} میں ہیں۔ اگر VPN آن ہے تو یہ DNS لیک ہے: آپ کی DNS درخواستیں VPN سے باہر جا رہی ہیں۔ VPN کے بغیر یہ عام بات ہے: یہ آپ کے انٹرنیٹ فراہم کنندہ کا یا کسی پبلک DNS سروس کا سرور ہے۔',
   verdictNone: 'کوئی DNS سرور نہیں ملا',
   verdictNoneDesc: 'کوئی ٹیسٹ لُک اپ ٹیسٹ سرور تک نہیں پہنچا۔ ممکن ہے کسی براؤزر ایکسٹینشن، ایڈ بلاکر یا فائر وال نے انہیں روک دیا ہو۔ براہ کرم دوبارہ کوشش کریں۔',
 
@@ -31,7 +32,9 @@ export const ur: Strings = {
   colIsp: 'نیٹ ورک (ISP)',
   colLocation: 'مقام',
   yourNetwork: 'آپ کا نیٹ ورک',
-  otherNetwork: 'دوسرا نیٹ ورک',
+  sameCountry: 'وہی ملک',
+  otherCountry: 'دوسرا ملک',
+  groupCount: '{n} سرورز',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'اپنے VPN کا DNS لیک ٹیسٹ کیسے کریں',

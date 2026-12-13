@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const id: Strings = {
-  title: 'Tes Kebocoran DNS',
+  title: 'Pemeriksa Kebocoran DNS',
   subtitle: 'Lihat server DNS mana yang benar-benar dipakai perangkat Anda dan periksa apakah VPN Anda membocorkan permintaan DNS. Gratis, tanpa daftar.',
 
   start: 'Mulai tes',
@@ -19,8 +19,9 @@ export const id: Strings = {
 
   verdictSame: 'Tidak ada kebocoran DNS',
   verdictSameDesc: 'Semua permintaan DNS Anda lewat jaringan yang sama dengan koneksi internet Anda ({list}). Jika VPN aktif, DNS Anda tetap di dalamnya.',
-  verdictOther: 'DNS Anda pergi ke jaringan lain',
-  verdictOtherDesc: 'Permintaan DNS Anda dijawab oleh {list}, bukan jaringan alamat IP Anda. Jika VPN aktif, ini adalah kebocoran DNS. Tanpa VPN ini normal: itu server penyedia internet Anda atau layanan DNS publik.',
+  verdictCountryDesc: 'Permintaan DNS Anda dijawab oleh {list}. Semuanya berada di {country}, negara yang sama dengan alamat IP Anda, sehingga tidak ada permintaan DNS yang keluar. Jika VPN aktif, DNS Anda tetap di lokasi VPN.',
+  verdictOther: 'DNS Anda pergi ke negara lain',
+  verdictOtherDesc: 'Alamat IP Anda berada di {country}, tetapi sebagian server DNS berada di {list}. Jika VPN aktif, ini adalah kebocoran DNS: permintaan DNS Anda lewat di luar VPN. Tanpa VPN ini normal: itu server penyedia internet Anda atau layanan DNS publik.',
   verdictNone: 'Tidak ada server DNS yang ditemukan',
   verdictNoneDesc: 'Tidak ada pencarian uji yang sampai ke server tes. Mungkin ekstensi browser, pemblokir iklan, atau firewall memblokirnya. Silakan coba lagi.',
 
@@ -31,7 +32,9 @@ export const id: Strings = {
   colIsp: 'Jaringan (ISP)',
   colLocation: 'Lokasi',
   yourNetwork: 'Jaringan Anda',
-  otherNetwork: 'Jaringan lain',
+  sameCountry: 'Negara sama',
+  otherCountry: 'Negara lain',
+  groupCount: '{n} server',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Cara menguji kebocoran DNS pada VPN Anda',

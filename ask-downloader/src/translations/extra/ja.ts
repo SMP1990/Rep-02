@@ -104,7 +104,7 @@ export const ja: ExtraDict = {
     imgCompDesc: '画質を落とさず写真を最大90%小さくします。',
     dnsTitle: 'DNSチェッカー',
     dnsDesc: '世界中のDNSレコードを確認し、正しい答えを表示します。',
-    dnsLeakTitle: 'DNSリークテスト',
+    dnsLeakTitle: 'DNSリークチェッカー',
     dnsLeakDesc: '使っているDNSサーバーを確認し、VPNのリークをチェック。',
     moreTools: 'その他のツール',
     fewerTools: 'ツールを減らす',

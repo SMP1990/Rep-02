@@ -1,21 +1,28 @@
-// The verdict box, then your public IP, then the DNS servers that answered.
+// The verdict box, then your public IP, then the DNS servers by network.
 import { CircleAlert, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { fill, type Strings } from '../i18n/en';
 import type { LeakResult } from '../lib/api';
-import { ispName, networkOf, otherNetworks, verdictOf } from '../lib/verdict';
+import { useCountryName } from '../lib/countryName';
+import { abroadCountries, homeOf, ispName, otherNetworks, verdictOf } from '../lib/verdict';
+import DnsGroups from './DnsGroups';
 import LeakTable from './LeakTable';
 
 const CARD = 'mt-5 rounded-3xl bg-white/90 p-4 sm:p-6 shadow-xl shadow-[#6d46b8]/10 dark:bg-[#17112a]';
+const GREEN = 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200';
+const AMBER = 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200';
+const RED = 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200';
 
 export default function Results({ t, lang, result }: { t: Strings; lang: string; result: LeakResult }) {
+  const country = useCountryName(lang);
   const verdict = verdictOf(result);
-  const own = new Set(result.ips.map(networkOf));
   const ownNames = [...new Set(result.ips.map(ispName))].join(', ');
+  const homeCountries = [...homeOf(result).countries].map((cc) => country(cc)).join(', ');
 
   const box = {
-    same: { cls: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200', Icon: ShieldCheck, title: t.verdictSame, desc: fill(t.verdictSameDesc, { list: ownNames }) },
-    other: { cls: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200', Icon: ShieldAlert, title: t.verdictOther, desc: fill(t.verdictOtherDesc, { list: otherNetworks(result).join(', ') }) },
-    none: { cls: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200', Icon: CircleAlert, title: t.verdictNone, desc: t.verdictNoneDesc },
+    same: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: fill(t.verdictSameDesc, { list: ownNames }) },
+    country: { cls: GREEN, Icon: ShieldCheck, title: t.verdictSame, desc: fill(t.verdictCountryDesc, { list: otherNetworks(result).join(', '), country: homeCountries }) },
+    other: { cls: AMBER, Icon: ShieldAlert, title: t.verdictOther, desc: fill(t.verdictOtherDesc, { list: abroadCountries(result).map((cc) => country(cc)).join(', '), country: homeCountries }) },
+    none: { cls: RED, Icon: CircleAlert, title: t.verdictNone, desc: t.verdictNoneDesc },
   }[verdict];
 
   return (
@@ -43,7 +50,7 @@ export default function Results({ t, lang, result }: { t: Strings; lang: string;
               {fill(t.dnsCount, { n: result.dns.length })}
             </span>
           </h2>
-          <LeakTable t={t} lang={lang} rows={result.dns} own={own} />
+          <DnsGroups t={t} lang={lang} result={result} />
         </div>
       )}
     </div>

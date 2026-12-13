@@ -104,7 +104,7 @@ export const de: ExtraDict = {
     imgCompDesc: 'Mach Fotos bis zu 90 % kleiner ohne sichtbaren Qualitätsverlust.',
     dnsTitle: 'DNS-Checker',
     dnsDesc: 'Prüfe DNS-Einträge weltweit und sieh die echte Antwort.',
-    dnsLeakTitle: 'DNS-Leak-Test',
+    dnsLeakTitle: 'DNS-Leak-Checker',
     dnsLeakDesc: 'Sehen Sie, welche DNS-Server Sie nutzen, und prüfen Sie Ihr VPN auf Leaks.',
     moreTools: 'Mehr Tools',
     fewerTools: 'Weniger Tools',

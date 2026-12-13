@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const fr: Strings = {
-  title: 'Test de fuite DNS',
+  title: 'Vérificateur de fuite DNS',
   subtitle: 'Découvrez quels serveurs DNS votre appareil utilise vraiment et vérifiez si votre VPN laisse fuiter vos requêtes DNS. Gratuit, sans inscription.',
 
   start: 'Lancer le test',
@@ -19,8 +19,9 @@ export const fr: Strings = {
 
   verdictSame: 'Aucune fuite DNS détectée',
   verdictSameDesc: 'Toutes vos requêtes DNS passent par le même réseau que votre connexion internet ({list}). Si un VPN est actif, votre DNS reste à l\'intérieur.',
-  verdictOther: 'Votre DNS passe par un autre réseau',
-  verdictOtherDesc: 'Vos requêtes DNS sont traitées par {list}, et non par le réseau de votre adresse IP. Si un VPN est actif, c\'est une fuite DNS. Sans VPN, c\'est normal : il s\'agit du serveur de votre fournisseur d\'accès ou d\'un service DNS public.',
+  verdictCountryDesc: 'Vos requêtes DNS sont traitées par {list}. Tous ces serveurs se trouvent dans le même pays que votre adresse IP ({country}) : aucune requête DNS n\'en sort. Si un VPN est actif, votre DNS reste à l\'emplacement du VPN.',
+  verdictOther: 'Votre DNS part vers un autre pays',
+  verdictOtherDesc: 'Pays de votre adresse IP : {country}. Pays de certains serveurs DNS : {list}. Si un VPN est actif, c\'est une fuite DNS : vos requêtes DNS contournent le VPN. Sans VPN, c\'est normal : il s\'agit du serveur de votre fournisseur d\'accès ou d\'un service DNS public.',
   verdictNone: 'Aucun serveur DNS trouvé',
   verdictNoneDesc: 'Aucune requête de test n\'a atteint le serveur de test. Une extension du navigateur, un bloqueur de publicités ou un pare-feu les a peut-être bloquées. Veuillez réessayer.',
 
@@ -31,7 +32,9 @@ export const fr: Strings = {
   colIsp: 'Réseau (FAI)',
   colLocation: 'Emplacement',
   yourNetwork: 'Votre réseau',
-  otherNetwork: 'Autre réseau',
+  sameCountry: 'Même pays',
+  otherCountry: 'Autre pays',
+  groupCount: '{n} serveurs',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Comment tester votre VPN contre les fuites DNS',

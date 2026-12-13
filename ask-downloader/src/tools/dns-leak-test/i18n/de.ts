@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const de: Strings = {
-  title: 'DNS-Leak-Test',
+  title: 'DNS-Leak-Checker',
   subtitle: 'Sehen Sie, welche DNS-Server Ihr Gerät wirklich nutzt, und prüfen Sie, ob Ihr VPN Ihre DNS-Anfragen durchsickern lässt. Kostenlos, ohne Anmeldung.',
 
   start: 'Test starten',
@@ -19,8 +19,9 @@ export const de: Strings = {
 
   verdictSame: 'Kein DNS-Leak gefunden',
   verdictSameDesc: 'Alle Ihre DNS-Anfragen laufen über dasselbe Netz wie Ihre Internetverbindung ({list}). Ist ein VPN aktiv, bleibt Ihr DNS darin.',
-  verdictOther: 'Ihr DNS geht in ein anderes Netz',
-  verdictOtherDesc: 'Ihre DNS-Anfragen beantwortet {list}, nicht das Netz Ihrer IP-Adresse. Ist ein VPN aktiv, ist das ein DNS-Leak. Ohne VPN ist das normal: Es ist der Server Ihres Internetanbieters oder eines öffentlichen DNS-Dienstes.',
+  verdictCountryDesc: 'Ihre DNS-Anfragen beantwortet {list}. Alle Server stehen im selben Land wie Ihre IP-Adresse ({country}), keine DNS-Anfrage verlässt es. Ist ein VPN aktiv, bleibt Ihr DNS am Standort des VPN.',
+  verdictOther: 'Ihr DNS geht in ein anderes Land',
+  verdictOtherDesc: 'Ihre IP-Adresse liegt in: {country}. Einige DNS-Server liegen aber in: {list}. Ist ein VPN aktiv, ist das ein DNS-Leak: Ihre DNS-Anfragen gehen am VPN vorbei. Ohne VPN ist das normal: Es ist der Server Ihres Internetanbieters oder eines öffentlichen DNS-Dienstes.',
   verdictNone: 'Keine DNS-Server gefunden',
   verdictNoneDesc: 'Keine Testabfrage hat den Testserver erreicht. Eine Browsererweiterung, ein Werbeblocker oder eine Firewall hat sie vielleicht blockiert. Bitte versuchen Sie es erneut.',
 
@@ -31,7 +32,9 @@ export const de: Strings = {
   colIsp: 'Netz (ISP)',
   colLocation: 'Standort',
   yourNetwork: 'Ihr Netz',
-  otherNetwork: 'Anderes Netz',
+  sameCountry: 'Gleiches Land',
+  otherCountry: 'Anderes Land',
+  groupCount: '{n} Server',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'So testen Sie Ihr VPN auf DNS-Leaks',

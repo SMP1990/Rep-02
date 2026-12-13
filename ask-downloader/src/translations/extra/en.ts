@@ -107,7 +107,7 @@ export const en = {
     imgCompDesc: 'Make photos up to 90% smaller without visible quality loss.',
     dnsTitle: 'DNS Checker',
     dnsDesc: 'Check DNS records worldwide and see the true answer.',
-    dnsLeakTitle: 'DNS Leak Test',
+    dnsLeakTitle: 'DNS Leak Checker',
     dnsLeakDesc: 'See which DNS servers you use and check your VPN for leaks.',
     moreTools: 'More tools',
     fewerTools: 'Fewer tools',

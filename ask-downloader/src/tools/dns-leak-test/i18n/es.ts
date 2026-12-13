@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const es: Strings = {
-  title: 'Test de fugas de DNS',
+  title: 'Comprobador de fugas de DNS',
   subtitle: 'Descubre qué servidores DNS usa realmente tu dispositivo y comprueba si tu VPN filtra tus consultas DNS. Gratis y sin registro.',
 
   start: 'Iniciar el test',
@@ -19,8 +19,9 @@ export const es: Strings = {
 
   verdictSame: 'No se encontraron fugas de DNS',
   verdictSameDesc: 'Todas tus consultas DNS pasan por la misma red que tu conexión a internet ({list}). Si hay una VPN activa, tu DNS se queda dentro de ella.',
-  verdictOther: 'Tu DNS va a otra red',
-  verdictOtherDesc: 'Tus consultas DNS las responde {list}, no la red de tu dirección IP. Si hay una VPN activa, es una fuga de DNS. Sin VPN es normal: es el servidor de tu proveedor de internet o de un servicio DNS público.',
+  verdictCountryDesc: 'Tus consultas DNS las responde {list}. Todos están en {country}, el mismo país que tu dirección IP, así que ninguna consulta DNS sale de él. Si hay una VPN activa, tu DNS se queda en la ubicación de la VPN.',
+  verdictOther: 'Tu DNS va a otro país',
+  verdictOtherDesc: 'Tu dirección IP está en {country}, pero algunos servidores DNS están en {list}. Si hay una VPN activa, es una fuga de DNS: tus consultas DNS salen por fuera de la VPN. Sin VPN es normal: es el servidor de tu proveedor de internet o de un servicio DNS público.',
   verdictNone: 'No se encontraron servidores DNS',
   verdictNoneDesc: 'Ninguna consulta de prueba llegó al servidor de prueba. Puede que una extensión del navegador, un bloqueador de anuncios o un cortafuegos las haya bloqueado. Inténtalo de nuevo.',
 
@@ -31,7 +32,9 @@ export const es: Strings = {
   colIsp: 'Red (ISP)',
   colLocation: 'Ubicación',
   yourNetwork: 'Tu red',
-  otherNetwork: 'Otra red',
+  sameCountry: 'Mismo país',
+  otherCountry: 'Otro país',
+  groupCount: '{n} servidores',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Cómo comprobar si tu VPN tiene fugas de DNS',

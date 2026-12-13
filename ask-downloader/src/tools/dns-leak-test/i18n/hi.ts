@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const hi: Strings = {
-  title: 'DNS लीक टेस्ट',
+  title: 'DNS लीक चेकर',
   subtitle: 'देखें कि आपका डिवाइस असल में कौन से DNS सर्वर इस्तेमाल करता है और जाँचें कि आपका VPN आपकी DNS रिक्वेस्ट लीक तो नहीं कर रहा। मुफ़्त, बिना साइन-अप।',
 
   start: 'टेस्ट शुरू करें',
@@ -19,8 +19,9 @@ export const hi: Strings = {
 
   verdictSame: 'कोई DNS लीक नहीं मिला',
   verdictSameDesc: 'आपकी सभी DNS रिक्वेस्ट उसी नेटवर्क से जाती हैं जिससे आपका इंटरनेट कनेक्शन है ({list})। अगर VPN चालू है, तो आपका DNS उसी के अंदर रहता है।',
-  verdictOther: 'आपका DNS किसी दूसरे नेटवर्क पर जाता है',
-  verdictOtherDesc: 'आपकी DNS रिक्वेस्ट का जवाब {list} देता है, आपके IP पते का नेटवर्क नहीं। अगर VPN चालू है, तो यह DNS लीक है। बिना VPN के यह सामान्य है: यह आपके इंटरनेट प्रदाता का या किसी पब्लिक DNS सेवा का सर्वर है।',
+  verdictCountryDesc: 'आपकी DNS रिक्वेस्ट का जवाब {list} देता है। ये सभी {country} में हैं, उसी देश में जहाँ आपका IP पता है, इसलिए कोई DNS रिक्वेस्ट बाहर नहीं जाती। अगर VPN चालू है, तो आपका DNS VPN की लोकेशन पर ही रहता है।',
+  verdictOther: 'आपका DNS किसी दूसरे देश में जाता है',
+  verdictOtherDesc: 'आपका IP पता {country} में है, लेकिन कुछ DNS सर्वर {list} में हैं। अगर VPN चालू है, तो यह DNS लीक है: आपकी DNS रिक्वेस्ट VPN से बाहर जा रही हैं। बिना VPN के यह सामान्य है: यह आपके इंटरनेट प्रदाता का या किसी पब्लिक DNS सेवा का सर्वर है।',
   verdictNone: 'कोई DNS सर्वर नहीं मिला',
   verdictNoneDesc: 'कोई भी टेस्ट लुकअप टेस्ट सर्वर तक नहीं पहुँचा। हो सकता है किसी ब्राउज़र एक्सटेंशन, ऐड ब्लॉकर या फ़ायरवॉल ने उन्हें रोक दिया हो। कृपया फिर कोशिश करें।',
 
@@ -31,7 +32,9 @@ export const hi: Strings = {
   colIsp: 'नेटवर्क (ISP)',
   colLocation: 'स्थान',
   yourNetwork: 'आपका नेटवर्क',
-  otherNetwork: 'दूसरा नेटवर्क',
+  sameCountry: 'वही देश',
+  otherCountry: 'दूसरा देश',
+  groupCount: '{n} सर्वर',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'अपने VPN का DNS लीक टेस्ट कैसे करें',

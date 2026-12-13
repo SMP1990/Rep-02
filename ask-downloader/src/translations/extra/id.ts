@@ -104,7 +104,7 @@ export const id: ExtraDict = {
     imgCompDesc: 'Perkecil foto hingga 90% tanpa penurunan kualitas yang terlihat.',
     dnsTitle: 'Pemeriksa DNS',
     dnsDesc: 'Cek catatan DNS di seluruh dunia dan lihat jawaban yang sebenarnya.',
-    dnsLeakTitle: 'Tes Kebocoran DNS',
+    dnsLeakTitle: 'Pemeriksa Kebocoran DNS',
     dnsLeakDesc: 'Lihat server DNS yang Anda pakai dan periksa kebocoran pada VPN Anda.',
     moreTools: 'Alat lainnya',
     fewerTools: 'Lebih sedikit alat',

@@ -104,7 +104,7 @@ export const es: ExtraDict = {
     imgCompDesc: 'Reduce tus fotos hasta un 90% sin pérdida visible de calidad.',
     dnsTitle: 'Comprobador DNS',
     dnsDesc: 'Revisa los registros DNS en todo el mundo y ve la respuesta real.',
-    dnsLeakTitle: 'Test de fugas de DNS',
+    dnsLeakTitle: 'Comprobador de fugas de DNS',
     dnsLeakDesc: 'Mira qué servidores DNS usas y comprueba si tu VPN tiene fugas.',
     moreTools: 'Más herramientas',
     fewerTools: 'Menos herramientas',

@@ -104,7 +104,7 @@ export const ru: ExtraDict = {
     imgCompDesc: 'Уменьшайте фото до 90% без заметной потери качества.',
     dnsTitle: 'Проверка DNS',
     dnsDesc: 'Проверьте DNS-записи по всему миру и узнайте точный ответ.',
-    dnsLeakTitle: 'Тест утечки DNS',
+    dnsLeakTitle: 'Проверка утечки DNS',
     dnsLeakDesc: 'Узнайте, какие DNS-серверы вы используете, и проверьте VPN на утечки.',
     moreTools: 'Больше инструментов',
     fewerTools: 'Меньше инструментов',

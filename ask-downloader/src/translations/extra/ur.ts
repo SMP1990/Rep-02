@@ -104,7 +104,7 @@ export const ur: ExtraDict = {
     imgCompDesc: 'تصاویر کو معیار کھوئے بغیر 90% تک چھوٹا کریں۔',
     dnsTitle: 'ڈی این ایس چیکر',
     dnsDesc: 'دنیا بھر میں DNS ریکارڈ چیک کریں اور اصل جواب دیکھیں۔',
-    dnsLeakTitle: 'ڈی این ایس لیک ٹیسٹ',
+    dnsLeakTitle: 'ڈی این ایس لیک چیکر',
     dnsLeakDesc: 'دیکھیں آپ کون سے DNS سرورز استعمال کرتے ہیں اور اپنا VPN لیک کے لیے چیک کریں۔',
     moreTools: 'مزید ٹولز',
     fewerTools: 'کم ٹولز',

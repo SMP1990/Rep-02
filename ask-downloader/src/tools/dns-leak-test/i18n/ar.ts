@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const ar: Strings = {
-  title: 'اختبار تسرّب DNS',
+  title: 'فاحص تسرّب DNS',
   subtitle: 'اعرف خوادم DNS التي يستخدمها جهازك فعلاً، وتحقّق مما إذا كانت شبكة VPN تسرّب طلبات DNS الخاصة بك. مجاني وبدون تسجيل.',
 
   start: 'ابدأ الاختبار',
@@ -19,8 +19,9 @@ export const ar: Strings = {
 
   verdictSame: 'لم يُعثر على تسرّب DNS',
   verdictSameDesc: 'تمرّ جميع طلبات DNS عبر الشبكة نفسها التي يتصل بها إنترنتك ({list}). إذا كانت شبكة VPN مفعّلة، فإن DNS يبقى داخلها.',
-  verdictOther: 'يذهب DNS الخاص بك إلى شبكة أخرى',
-  verdictOtherDesc: 'تُجيب على طلبات DNS الخاصة بك {list}، وليس شبكة عنوان IP الخاص بك. إذا كانت شبكة VPN مفعّلة فهذا تسرّب DNS. أما بدون VPN فهذا أمر طبيعي: إنها خوادم مزوّد الإنترنت أو خدمة DNS عامة.',
+  verdictCountryDesc: 'تُجيب على طلبات DNS الخاصة بك {list}. وجميعها في {country}، البلد نفسه الذي فيه عنوان IP الخاص بك، فلا يخرج أي طلب DNS منه. إذا كانت شبكة VPN مفعّلة، يبقى DNS في موقع VPN.',
+  verdictOther: 'يذهب DNS الخاص بك إلى بلد آخر',
+  verdictOtherDesc: 'عنوان IP الخاص بك في {country}، لكن بعض خوادم DNS في {list}. إذا كانت شبكة VPN مفعّلة فهذا تسرّب DNS: طلبات DNS تتجاوز شبكة VPN. أما بدون VPN فهذا أمر طبيعي: إنها خوادم مزوّد الإنترنت أو خدمة DNS عامة.',
   verdictNone: 'لم يُعثر على أي خادم DNS',
   verdictNoneDesc: 'لم تصل أي عملية بحث تجريبية إلى خادم الاختبار. ربما حظرتها إضافة متصفح أو مانع إعلانات أو جدار حماية. يُرجى المحاولة مرة أخرى.',
 
@@ -31,7 +32,9 @@ export const ar: Strings = {
   colIsp: 'الشبكة (ISP)',
   colLocation: 'الموقع',
   yourNetwork: 'شبكتك',
-  otherNetwork: 'شبكة أخرى',
+  sameCountry: 'البلد نفسه',
+  otherCountry: 'بلد آخر',
+  groupCount: '{n} خوادم',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'كيف تختبر شبكة VPN بحثاً عن تسرّب DNS',

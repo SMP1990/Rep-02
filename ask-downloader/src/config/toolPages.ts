@@ -97,11 +97,11 @@ export const TOOL_PAGE_LIST: ToolPage[] = [
   {
     id: 'dns-leak-test',
     path: '/dns-leak-test',
-    name: 'DNS Leak Test',
-    seoTitle: 'DNS Leak Test - Check if Your VPN Leaks DNS',
+    name: 'DNS Leak Checker',
+    seoTitle: 'DNS Leak Checker - Test if Your VPN Leaks DNS',
     seoDescription:
-      'Free DNS leak test: see which DNS servers your device really uses, with their network and location, and check whether your VPN leaks your DNS requests. No sign-up.',
-    keywords: 'dns leak test, vpn dns leak test, dns leak check, check dns leak, what dns server am i using, vpn leak test, dns leak',
+      'Free DNS leak checker: see which DNS servers your device really uses, with their network and location, and check whether your VPN leaks your DNS requests. No sign-up.',
+    keywords: 'dns leak checker, dns leak test, vpn dns leak test, dns leak check, check dns leak, what dns server am i using, vpn leak test, dns leak',
   },
 ];
 

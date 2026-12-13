@@ -104,7 +104,7 @@ export const hi: ExtraDict = {
     imgCompDesc: 'फ़ोटो को बिना क्वालिटी खोए 90% तक छोटा करें।',
     dnsTitle: 'DNS चेकर',
     dnsDesc: 'दुनिया भर में DNS रिकॉर्ड जाँचें और सही जवाब देखें।',
-    dnsLeakTitle: 'DNS लीक टेस्ट',
+    dnsLeakTitle: 'DNS लीक चेकर',
     dnsLeakDesc: 'देखें आप कौन से DNS सर्वर इस्तेमाल करते हैं और अपने VPN में लीक जाँचें।',
     moreTools: 'और टूल',
     fewerTools: 'कम टूल',

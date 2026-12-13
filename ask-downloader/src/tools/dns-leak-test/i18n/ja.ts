@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const ja: Strings = {
-  title: 'DNSリークテスト',
+  title: 'DNSリークチェッカー',
   subtitle: 'お使いのデバイスが実際に使っているDNSサーバーを確認し、VPNがDNSリクエストを漏らしていないかチェックします。無料・登録不要。',
 
   start: 'テストを開始',
@@ -19,8 +19,9 @@ export const ja: Strings = {
 
   verdictSame: 'DNSリークは見つかりませんでした',
   verdictSameDesc: 'すべてのDNSリクエストが、インターネット接続と同じネットワーク（{list}）を通っています。VPNがオンなら、DNSはVPNの内側にとどまっています。',
-  verdictOther: 'DNSが別のネットワークに送られています',
-  verdictOtherDesc: 'DNSリクエストに応答しているのは{list}で、お使いのIPアドレスのネットワークではありません。VPNがオンならDNSリークです。VPNなしならこれは普通で、プロバイダーまたは公開DNSサービスのサーバーです。',
+  verdictCountryDesc: 'DNSリクエストに応答しているのは{list}です。すべてIPアドレスと同じ国（{country}）にあるため、DNSリクエストが国外に出ることはありません。VPNがオンなら、DNSはVPNの接続先にとどまっています。',
+  verdictOther: 'DNSが別の国に送られています',
+  verdictOtherDesc: 'IPアドレスの国は{country}ですが、一部のDNSサーバーは{list}にあります。VPNがオンならDNSリークです。DNSリクエストがVPNを通らずに送られています。VPNなしならこれは普通で、プロバイダーまたは公開DNSサービスのサーバーです。',
   verdictNone: 'DNSサーバーが見つかりませんでした',
   verdictNoneDesc: 'テスト用の名前解決がテストサーバーに届きませんでした。ブラウザー拡張機能、広告ブロッカー、ファイアウォールがブロックした可能性があります。もう一度お試しください。',
 
@@ -31,7 +32,9 @@ export const ja: Strings = {
   colIsp: 'ネットワーク（ISP）',
   colLocation: '場所',
   yourNetwork: 'あなたのネットワーク',
-  otherNetwork: '別のネットワーク',
+  sameCountry: '同じ国',
+  otherCountry: '別の国',
+  groupCount: '{n}台',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'VPNのDNSリークをテストする方法',

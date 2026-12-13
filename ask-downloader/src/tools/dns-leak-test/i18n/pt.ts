@@ -2,7 +2,7 @@
 import type { Strings } from './en';
 
 export const pt: Strings = {
-  title: 'Teste de vazamento de DNS',
+  title: 'Verificador de vazamento de DNS',
   subtitle: 'Veja quais servidores DNS o seu dispositivo realmente usa e verifique se a sua VPN vaza as suas consultas DNS. Grátis, sem cadastro.',
 
   start: 'Iniciar o teste',
@@ -19,8 +19,9 @@ export const pt: Strings = {
 
   verdictSame: 'Nenhum vazamento de DNS encontrado',
   verdictSameDesc: 'Todas as suas consultas DNS passam pela mesma rede da sua conexão com a internet ({list}). Se uma VPN estiver ativa, o seu DNS fica dentro dela.',
-  verdictOther: 'O seu DNS vai para outra rede',
-  verdictOtherDesc: 'As suas consultas DNS são respondidas por {list}, não pela rede do seu endereço IP. Se uma VPN estiver ativa, isso é um vazamento de DNS. Sem VPN é normal: é o servidor do seu provedor de internet ou de um serviço DNS público.',
+  verdictCountryDesc: 'As suas consultas DNS são respondidas por {list}. Todos estão em {country}, o mesmo país do seu endereço IP, então nenhuma consulta DNS sai dele. Se uma VPN estiver ativa, o seu DNS fica no local da VPN.',
+  verdictOther: 'O seu DNS vai para outro país',
+  verdictOtherDesc: 'O seu endereço IP está em {country}, mas alguns servidores DNS estão em {list}. Se uma VPN estiver ativa, isso é um vazamento de DNS: as suas consultas DNS saem por fora da VPN. Sem VPN é normal: é o servidor do seu provedor de internet ou de um serviço DNS público.',
   verdictNone: 'Nenhum servidor DNS encontrado',
   verdictNoneDesc: 'Nenhuma consulta de teste chegou ao servidor de teste. Uma extensão do navegador, um bloqueador de anúncios ou um firewall pode tê-las bloqueado. Tente de novo.',
 
@@ -31,7 +32,9 @@ export const pt: Strings = {
   colIsp: 'Rede (ISP)',
   colLocation: 'Local',
   yourNetwork: 'Sua rede',
-  otherNetwork: 'Outra rede',
+  sameCountry: 'Mesmo país',
+  otherCountry: 'Outro país',
+  groupCount: '{n} servidores',
   poweredBy: 'DNS lookups powered by bash.ws',
 
   howTitle: 'Como testar a sua VPN contra vazamento de DNS',
