@@ -14,6 +14,7 @@ import {
   formatDuration,
 } from './extractorCommon.ts';
 import { extractViaYtdlp } from './ytdlp.ts';
+import { isDownloadableMedia } from './mediaLinkCheck.ts';
 
 export const cleanTikTokUrl = cleanMediaUrl;
 
@@ -196,6 +197,13 @@ export async function extractTikTokVideo(rawUrl: string): Promise<any> {
   if (htmlResult?.videoUrl) videoUrl = htmlResult.videoUrl;
   if (htmlResult?.thumbnail && !thumbnailUrl) thumbnailUrl = htmlResult.thumbnail;
   if (htmlResult?.durationSec) durationSec = htmlResult.durationSec;
+
+  // The page's link often needs TikTok's page cookies (403 without them).
+  // If it does not really serve the video, drop it so yt-dlp is tried.
+  if (videoUrl && !(await isDownloadableMedia(videoUrl))) {
+    console.warn('[tiktok] page link refused or not a video; trying yt-dlp');
+    videoUrl = '';
+  }
 
   // yt-dlp (free, self-hosted) runs after our own methods, before the paid APIs.
   if (!videoUrl) {
