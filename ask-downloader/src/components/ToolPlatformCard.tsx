@@ -89,6 +89,9 @@ export const ToolPlatformCard: React.FC<ToolPlatformCardProps> = ({
   const [hasSaved, setHasSaved] = useState(false);
   const [crossUrl, setCrossUrl] = useState<{ url: string; target: SocialPlatform } | null>(null);
 
+  // A new field name per page load, so the browser has no saved list for it.
+  const [fieldName] = useState(() => `link-${platform}-${Date.now().toString(36)}`);
+
   // Sync external URL when deep link or history item is passed
   useEffect(() => {
     if (!externalUrl) return;
@@ -500,7 +503,9 @@ export const ToolPlatformCard: React.FC<ToolPlatformCardProps> = ({
       {/* Tool Body */}
       <div className="p-5 sm:p-6 space-y-5">
         {/* Input Form */}
+        {/* autoComplete off: the browser must not list links pasted before (owner/client 2026-12-13). */}
         <form 
+          autoComplete="off"
           onSubmit={(e) => {
             e.preventDefault();
             processUrl(url);
@@ -511,6 +516,11 @@ export const ToolPlatformCard: React.FC<ToolPlatformCardProps> = ({
             <input
               id={`input-${platform}-url`}
               type="text"
+              name={fieldName}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
