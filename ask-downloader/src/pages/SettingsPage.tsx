@@ -590,7 +590,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
               <input
                 type="date"
                 value={siteForm.legalUpdatedAt || LEGAL_TEXT_DATE}
-                max={new Date().toISOString().slice(0, 10)}
+                // Today on the admin's own computer: toISOString() is UTC, which in Pakistan
+                // (UTC+5) still showed yesterday from 7 pm to midnight (owner, 2026-12-14).
+                max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}
                 onChange={(e) => setSiteForm({ ...siteForm, legalUpdatedAt: e.target.value })}
                 className="px-3.5 py-2 text-xs text-[#2e2440] dark:text-white bg-white dark:bg-[#181224] border border-[#eae3ee] dark:border-[#2e1d4d] rounded-xl focus:border-[#7c4fd1] outline-hidden"
               />
