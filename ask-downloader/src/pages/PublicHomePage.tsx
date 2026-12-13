@@ -487,6 +487,9 @@ export const PublicHomePage: React.FC = () => {
         </div>
       )}
 
+      {/* 3a + 3b. On phones the tools come first (max-sm:order-first) so the
+          tiles show on the first screen; from sm up the order is as before. */}
+      <div className="flex flex-col w-full">
       {/* 3a. TRENDING SOUNDS (top sounds; renders nothing until a sound is approved) */}
       <TrendingSoundsSection />
 
@@ -497,10 +500,11 @@ export const PublicHomePage: React.FC = () => {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.6 }}
         id="section-tools" data-gsap-scope
-        className="relative z-10 pt-0 pb-6 sm:py-6 max-w-7xl mx-auto w-full"
+        className="relative z-10 pt-0 pb-6 sm:py-6 max-w-7xl mx-auto w-full max-sm:order-first"
       >
         <ToolsSection />
       </motion.section>
+      </div>
 
       {/* 4. BLOG & STORIES SECTION (Linked to Backend Dashboard) */}
       <motion.section 

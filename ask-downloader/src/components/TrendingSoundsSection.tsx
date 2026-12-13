@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Headphones } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { fill } from '../utils/i18n.ts';
 import { RouteLink } from './PageLink';
+import { useAutoScroll } from '../hooks/useAutoScroll';
 
 type Item = { slug: string; title: string; creator: string; duration: number; views: number };
 
@@ -12,13 +13,17 @@ type Item = { slug: string; title: string; creator: string; duration: number; vi
  * answers from its own data and caches it for 5 minutes), and shows nothing at all
  * while there are no approved sounds, so an empty site never shows an empty box.
  * Words come from the language dictionary (t.soundsHome), nothing extra is loaded.
- * Phones: one swipeable row of compact cards, so the tools below stay close to the top.
+ * Phones: one swipeable row with exactly two whole cards in view (no half card at the
+ * edge); it moves on by itself one card at a time (useAutoScroll) and stops while the
+ * visitor touches it, so swiping by hand still works.
  */
 export const TrendingSoundsSection: React.FC = () => {
   const { t, currentLang, currentLangInfo } = useLanguage();
   const rtl = currentLangInfo?.dir === 'rtl';
   const words = t.soundsHome;
   const [items, setItems] = useState<Item[]>([]);
+  const rowRef = useRef<HTMLUListElement>(null);
+  useAutoScroll(rowRef, items.length);
 
   useEffect(() => {
     let alive = true;
@@ -43,9 +48,9 @@ export const TrendingSoundsSection: React.FC = () => {
         <p className="max-sm:hidden text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-xl mx-auto">{words.subtitle}</p>
       </div>
 
-      <ul className="flex gap-3 overflow-x-auto snap-x snap-mandatory py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:py-0">
+      <ul ref={rowRef} className="flex gap-3 overflow-x-auto snap-x snap-mandatory py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:py-0">
         {items.map((s) => (
-          <li key={s.slug} className="shrink-0 w-44 snap-start md:w-auto">
+          <li key={s.slug} className="shrink-0 w-[calc((100%-0.75rem)/2)] snap-start md:w-auto">
             <a
               href={`/sounds/${encodeURIComponent(s.slug)}`}
               className="group relative flex flex-col h-full bg-white dark:bg-[#181224] rounded-2xl p-3 sm:p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-xs hover:shadow-xl hover:-translate-y-1 hover:border-[#a78bda] dark:hover:border-[#6d46b8] transition-all duration-300"
