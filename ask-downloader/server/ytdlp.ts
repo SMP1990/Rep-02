@@ -24,6 +24,7 @@ import type { Request, Response } from 'express';
 import { makeRunnable, runtimeDir } from './binaries.ts';
 import { formatBytes, formatDuration, SIZE_UNAVAILABLE_LABEL } from './extractorCommon.ts';
 import { canMux, muxAudioVideo } from './mux.ts';
+import { fileKey, keptFile, ytdlpToFile } from './ytdlpFiles.ts';
 
 const KNOWN_SHA256 = '58162f9bfdc27458ea47bfcb311cf47028f17d8154a8bf7d689861d46399230a'; // yt-dlp_linux 2026.08.19
 const MAX_CONCURRENT = 3;
@@ -118,6 +119,16 @@ function lookalikes(dirs: string[]): string[] {
 async function provision(): Promise<string | null> {
   status = { ready: false, version: '', source: '', note: 'searching' };
   const env = await ytEnv();
+  // Local testing only (a developer PC with yt-dlp installed). Not set on Hostinger.
+  const override = process.env.YTDLP_PATH;
+  if (override) {
+    const r = await run(override, ['--version'], env, RUN_TIMEOUT_MS);
+    if (r.code === 0) {
+      status = { ready: true, version: r.out.trim(), source: `YTDLP_PATH ${override}`, note: 'ready (local override)' };
+      return override;
+    }
+    console.warn(`[yt-dlp] YTDLP_PATH does not run: ${r.err.slice(0, 200)}`);
+  }
   for (const dir of searchDirs()) {
     // A complete single file (e.g. uploaded where no size limit applies).
     const single = path.join(dir, 'yt-dlp_linux');
@@ -308,31 +319,20 @@ export function streamFromProcess(bin: string, args: string[], env: NodeJS.Proce
   });
 }
 
-let directActive = 0;
 /** Last resort: yt-dlp downloads the file itself (its own client knows how
- * each platform wants to be asked; TikTok refuses Node's fetch). One
- * progressive file at the chosen height, streamed straight through. */
-async function viaYtdlp(entry: Entry): Promise<globalThis.Response | null> {
+ * each platform wants to be asked; TikTok refuses Node's fetch). The whole
+ * file lands on the server first and is sent with its size; see ytdlpFiles.ts. */
+async function viaYtdlp(entry: Entry): Promise<globalThis.Response | 'busy' | null> {
   const bin = await getYtdlp();
-  if (!bin || directActive >= MAX_CONCURRENT) return null;
-  directActive++;
-  // The slot stays taken until the stream has ended or been cancelled.
-  let release = () => { release = () => {}; directActive--; };
-  try {
-    const fmt = entry.kind === 'audio' ? 'ba/b' : entry.height ? `b[height<=${entry.height}]/b` : 'b';
-    const args = ['-f', fmt, '--no-playlist', '--no-warnings', '--no-cache-dir', '--no-part', '--socket-timeout', '15', '-o', '-', entry.pageUrl];
-    const r = await streamFromProcess(bin, args, await ytEnv(), entry.kind === 'audio' ? 'audio/mp4' : 'video/mp4');
-    if (!r?.body) { release(); return null; }
-    const pass = new TransformStream({ flush: () => release() });
-    r.body.pipeTo(pass.writable).catch(() => release());
-    console.log(`[yt-dlp] serving ${entry.platform} ${entry.kind} through yt-dlp itself`);
-    return new globalThis.Response(pass.readable, { headers: r.headers });
-  } catch (err) {
-    release();
-    console.warn('[yt-dlp] direct download failed:', err);
-    return null;
-  }
+  if (!bin) return null;
+  const fmt = entry.kind === 'audio' ? 'ba/b' : entry.height ? `b[height<=${entry.height}]/b` : 'b';
+  const args = ['-f', fmt, '--no-playlist', '--no-warnings', '--no-cache-dir', '--no-part', '--no-mtime', '--force-overwrites', '--socket-timeout', '15', entry.pageUrl];
+  const r = await ytdlpToFile(entryKey(entry), bin, args, await ytEnv(), entry.kind === 'audio' ? 'audio/mp4' : 'video/mp4');
+  if (r && r !== 'busy') console.log(`[yt-dlp] serving ${entry.platform} ${entry.kind} through yt-dlp itself`);
+  return r;
 }
+
+const entryKey = (e: Entry) => fileKey(e.pageUrl, e.kind, e.height);
 
 /**
  * The file behind a token, as a fetch Response (audio+video muxed when
@@ -344,6 +344,9 @@ async function viaYtdlp(entry: Entry): Promise<globalThis.Response | null> {
 export async function ytdlpFile(token: string): Promise<globalThis.Response> {
   const entry = tokens.get(token);
   if (!entry) return fail(404, 'This download link is no longer available. Please fetch the video again.');
+  // Already fetched by yt-dlp a moment ago (repeat click, preview): send that file.
+  const kept = await keptFile(entryKey(entry));
+  if (kept) return tagged(kept, 'kept file');
   const seen: string[] = [];
   const note = (r: globalThis.Response | null) => { seen.push(r ? String(r.status) : 'error'); return r; };
   // Platform links expire; if this one has, fetch a fresh one and carry on.
@@ -358,6 +361,7 @@ export async function ytdlpFile(token: string): Promise<globalThis.Response> {
   }
   const fallback = async () => {
     const r = await viaYtdlp(entry);
+    if (r === 'busy') return fail(503, 'The server is busy right now. Please try again in a minute.', 'yt-dlp busy');
     if (r) return tagged(r, `yt-dlp after cdn ${seen.join(',')}`);
     return fail(502, 'The source refused this download. Please fetch the video again.', `cdn ${seen.join(',')}; yt-dlp failed`);
   };

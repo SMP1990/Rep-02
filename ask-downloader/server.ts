@@ -2513,6 +2513,8 @@ app.get('/api/video/download-proxy', trackRoute('download'), async (req: Request
       // real problem: the browser can't read it (CORS) and the user just
       // saw a vague "started in browser" message. Report the truth instead.
       console.warn(`[download-proxy] upstream ${upstreamRes.status} for ${targetUrl}`);
+      // Our own yt-dlp route already says what went wrong (busy, expired...).
+      if (ytdlpToken) return res.status(upstreamRes.status === 503 ? 503 : 502).send(await upstreamRes.text());
       return res.status(502).send(
         `The source refused this download (HTTP ${upstreamRes.status}). The link may have expired — please fetch the video again.`
       );
