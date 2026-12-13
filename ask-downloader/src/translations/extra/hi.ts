@@ -73,7 +73,7 @@ export const hi: ExtraDict = {
     tryAnother: 'दूसरा लिंक आज़माएँ', clearError: 'त्रुटि हटाएँ और दूसरा लिंक आज़माएँ (Esc)',
     closePreview: 'प्रीव्यू बंद करें', playPreview: 'प्रीव्यू चलाएँ', restart: 'शुरू से चलाएँ', speed: 'प्लेबैक गति बदलें', fullscreen: 'फ़ुलस्क्रीन',
     intensity: 'तीव्रता स्तर', backToTop: 'ऊपर जाएँ', scrollTop: 'वापस ऊपर स्क्रॉल करें', honeypot: 'यह फ़ील्ड खाली छोड़ें',
-    downloadedToast: '{file} सफलतापूर्वक डाउनलोड हुई!', blogsTitle: '{lang} ब्लॉग', viewBlogs: '{lang} ब्लॉग देखें', siteHome: 'साइट होमपेज',
+    downloadedToast: 'डाउनलोड पूरा हुआ!', blogsTitle: '{lang} ब्लॉग', viewBlogs: '{lang} ब्लॉग देखें', siteHome: 'साइट होमपेज',
   },
   errors: {
     noteInstagram: 'नोट: Instagram रील्स और पोस्ट सार्वजनिक अकाउंट की होनी चाहिए।', noteFacebook: 'नोट: Facebook वीडियो डाउनलोड के लिए सार्वजनिक होने चाहिए।',

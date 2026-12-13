@@ -73,7 +73,7 @@ export const ar: ExtraDict = {
     tryAnother: 'جرّب رابطًا آخر', clearError: 'امسح الخطأ وجرّب رابطًا آخر (Esc)',
     closePreview: 'إغلاق المعاينة', playPreview: 'تشغيل المعاينة', restart: 'إعادة من البداية', speed: 'تغيير سرعة التشغيل', fullscreen: 'ملء الشاشة',
     intensity: 'مستوى الشدة', backToTop: 'العودة للأعلى', scrollTop: 'التمرير إلى الأعلى', honeypot: 'اترك هذا الحقل فارغًا',
-    downloadedToast: 'تم تنزيل {file} بنجاح!', blogsTitle: 'مدونات {lang}', viewBlogs: 'عرض مدونات {lang}', siteHome: 'الصفحة الرئيسية للموقع',
+    downloadedToast: 'اكتمل التنزيل!', blogsTitle: 'مدونات {lang}', viewBlogs: 'عرض مدونات {lang}', siteHome: 'الصفحة الرئيسية للموقع',
   },
   errors: {
     noteInstagram: 'ملاحظة: يجب أن تكون ريلز ومنشورات إنستغرام من حساب عام.', noteFacebook: 'ملاحظة: يجب أن تكون فيديوهات فيسبوك عامة ليمكن تنزيلها.',

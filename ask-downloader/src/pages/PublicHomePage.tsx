@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { hasHeroShell, removeHeroShell } from '../utils/heroShell.ts';
 
-import { fill } from '../utils/i18n.ts';
 import { useGsapHome } from '../hooks/useGsapHome.ts';
 import { motion, AnimatePresence } from 'motion/react';
 import { Header } from '../components/Header.tsx';
@@ -184,7 +183,7 @@ export const PublicHomePage: React.FC = () => {
         ipCountry: 'US',
       });
 
-      showToast(fill(t.ui.downloadedToast, { file: filename }), 'success');
+      showToast(t.ui.downloadedToast, 'success');
     } catch (err: any) {
       // Be honest: the download failed. Saying it "started in the browser"
       // when nothing is downloading only hides the real problem.

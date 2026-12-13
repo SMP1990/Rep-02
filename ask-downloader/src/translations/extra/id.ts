@@ -73,7 +73,7 @@ export const id: ExtraDict = {
     tryAnother: 'Coba Tautan Lain', clearError: 'Hapus kesalahan dan coba tautan lain (Esc)',
     closePreview: 'Tutup pratinjau', playPreview: 'Putar pratinjau', restart: 'Mulai dari awal', speed: 'Ubah kecepatan putar', fullscreen: 'Layar penuh',
     intensity: 'Tingkat Intensitas', backToTop: 'Kembali ke atas', scrollTop: 'Gulir ke atas', honeypot: 'Biarkan kolom ini kosong',
-    downloadedToast: '{file} berhasil diunduh!', blogsTitle: 'Blog {lang}', viewBlogs: 'Lihat Blog {lang}', siteHome: 'Beranda situs',
+    downloadedToast: 'Unduhan selesai!', blogsTitle: 'Blog {lang}', viewBlogs: 'Lihat Blog {lang}', siteHome: 'Beranda situs',
   },
   errors: {
     noteInstagram: 'Catatan: Reels dan postingan Instagram harus dari akun publik.', noteFacebook: 'Catatan: Video Facebook harus publik agar dapat diunduh.',

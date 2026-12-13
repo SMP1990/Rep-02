@@ -73,7 +73,7 @@ export const ru: ExtraDict = {
     tryAnother: 'Попробовать другую ссылку', clearError: 'Сбросить ошибку и попробовать другую ссылку (Esc)',
     closePreview: 'Закрыть просмотр', playPreview: 'Воспроизвести', restart: 'Начать сначала', speed: 'Изменить скорость', fullscreen: 'Во весь экран',
     intensity: 'Уровень интенсивности', backToTop: 'Наверх', scrollTop: 'Прокрутить наверх', honeypot: 'Оставьте это поле пустым',
-    downloadedToast: '{file} успешно загружен!', blogsTitle: 'Блоги: {lang}', viewBlogs: 'Смотреть блоги: {lang}', siteHome: 'Главная страница сайта',
+    downloadedToast: 'Загрузка завершена!', blogsTitle: 'Блоги: {lang}', viewBlogs: 'Смотреть блоги: {lang}', siteHome: 'Главная страница сайта',
   },
   errors: {
     noteInstagram: 'Примечание: Reels и публикации Instagram должны быть из открытого аккаунта.', noteFacebook: 'Примечание: видео Facebook должны быть общедоступными для скачивания.',

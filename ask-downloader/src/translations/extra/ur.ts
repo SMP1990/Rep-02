@@ -73,7 +73,7 @@ export const ur: ExtraDict = {
     tryAnother: 'دوسرا لنک آزمائیں', clearError: 'غلطی صاف کریں اور دوسرا لنک آزمائیں (Esc)',
     closePreview: 'پیش نظارہ بند کریں', playPreview: 'پیش نظارہ چلائیں', restart: 'شروع سے چلائیں', speed: 'رفتار تبدیل کریں', fullscreen: 'پوری اسکرین',
     intensity: 'شدت کی سطح', backToTop: 'اوپر جائیں', scrollTop: 'واپس اوپر جائیں', honeypot: 'یہ خانہ خالی چھوڑ دیں',
-    downloadedToast: '{file} کامیابی سے ڈاؤنلوڈ ہو گئی!', blogsTitle: '{lang} بلاگز', viewBlogs: '{lang} بلاگز دیکھیں', siteHome: 'سائٹ کا ہوم پیج',
+    downloadedToast: 'ڈاؤن لوڈ مکمل ہو گئی!', blogsTitle: '{lang} بلاگز', viewBlogs: '{lang} بلاگز دیکھیں', siteHome: 'سائٹ کا ہوم پیج',
   },
   errors: {
     noteInstagram: 'نوٹ: انسٹاگرام ریلز اور پوسٹس پبلک اکاؤنٹ کی ہونی چاہئیں۔', noteFacebook: 'نوٹ: فیس بک ویڈیوز پبلک ہونی چاہئیں تاکہ ڈاؤنلوڈ ہو سکیں۔',

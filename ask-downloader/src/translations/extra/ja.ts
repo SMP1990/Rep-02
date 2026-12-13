@@ -73,7 +73,7 @@ export const ja: ExtraDict = {
     tryAnother: '別のリンクを試す', clearError: 'エラーを消して別のリンクを試す（Esc）',
     closePreview: 'プレビューを閉じる', playPreview: 'プレビューを再生', restart: '最初から再生', speed: '再生速度を変更', fullscreen: '全画面表示',
     intensity: '強度レベル', backToTop: 'トップへ戻る', scrollTop: 'ページの先頭へ', honeypot: 'この欄は空欄のままにしてください',
-    downloadedToast: '{file} のダウンロードが完了しました！', blogsTitle: '{lang}のブログ', viewBlogs: '{lang}のブログを見る', siteHome: 'サイトのホーム',
+    downloadedToast: 'ダウンロード完了！', blogsTitle: '{lang}のブログ', viewBlogs: '{lang}のブログを見る', siteHome: 'サイトのホーム',
   },
   errors: {
     noteInstagram: '注: Instagramのリールや投稿は公開アカウントのものである必要があります。', noteFacebook: '注: Facebookの動画はダウンロードするには公開されている必要があります。',

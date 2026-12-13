@@ -376,6 +376,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return parseCurrentLocation(isAuth).route;
   });
 
+  // True while a signed-in admin is on an admin page (read by event
+  // listeners that were set up once, so it lives in a ref).
+  const adminViewRef = useRef(false);
+  const announcedDownloads = useRef(new Set<string>());
+  useEffect(() => {
+    const adminPages: RouteType[] = ['dashboard', 'subscribers', 'downloads', 'visitors', 'admin-users', 'content-editor', 'blog-manager', 'settings', 'messages', 'redirects', 'media', 'tools-seo', 'sounds'];
+    adminViewRef.current = isAuthenticated && adminPages.includes(currentRoute);
+  }, [isAuthenticated, currentRoute]);
+
   const [activeSocialPlatform, setActiveSocialPlatform] = useState<SocialPlatform>('universal');
 
   const [activePostSlug, setActivePostSlug] = useState<string | null>(() => {
@@ -619,6 +628,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return [fullStat, ...prev];
     });
 
+    if (shouldBroadcast) {
+      broadcastRealtimeEvent({ type: 'VIDEO_DOWNLOAD', payload: fullStat });
+    }
+    // The "Video Download Completed" card and chime are for the admin, on
+    // admin pages only: a visitor gets one short "Download complete!" toast
+    // (PublicHomePage). Each download is announced once (our own broadcast
+    // comes back to this tab too).
+    if (!adminViewRef.current || announcedDownloads.current.has(fullStat.id)) return;
+    announcedDownloads.current.add(fullStat.id);
+
     const toastId = `dl_toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const newToast: AdminRealtimeToast = {
       id: toastId,
@@ -650,10 +669,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     if (notificationSoundEnabled) {
       playVideoDownloadChime();
-    }
-
-    if (shouldBroadcast) {
-      broadcastRealtimeEvent({ type: 'VIDEO_DOWNLOAD', payload: fullStat });
     }
   };
 

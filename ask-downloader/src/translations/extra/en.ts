@@ -76,7 +76,7 @@ export const en = {
     tryAnother: 'Try Another URL', clearError: 'Clear error and try another URL (Esc)',
     closePreview: 'Close preview', playPreview: 'Play preview', restart: 'Restart from beginning', speed: 'Change playback speed', fullscreen: 'Fullscreen',
     intensity: 'Intensity Level', backToTop: 'Back to top', scrollTop: 'Scroll back to top', honeypot: 'Leave this field empty',
-    downloadedToast: 'Downloaded {file} successfully!', blogsTitle: '{lang} Blogs', viewBlogs: 'View {lang} Blogs', siteHome: 'Site homepage',
+    downloadedToast: 'Download complete!', blogsTitle: '{lang} Blogs', viewBlogs: 'View {lang} Blogs', siteHome: 'Site homepage',
   },
   errors: {
     noteInstagram: 'Note: Instagram Reels & Posts must be from a public account to extract direct media streams.', noteFacebook: 'Note: Facebook videos must be publicly viewable to extract direct stream URLs.',

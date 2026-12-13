@@ -73,7 +73,7 @@ export const fr: ExtraDict = {
     tryAnother: 'Essayer un autre lien', clearError: 'Effacer l’erreur et essayer un autre lien (Échap)',
     closePreview: 'Fermer l’aperçu', playPreview: 'Lire l’aperçu', restart: 'Recommencer depuis le début', speed: 'Changer la vitesse', fullscreen: 'Plein écran',
     intensity: 'Niveau d’intensité', backToTop: 'Retour en haut', scrollTop: 'Remonter en haut', honeypot: 'Laissez ce champ vide',
-    downloadedToast: '{file} téléchargé avec succès !', blogsTitle: 'Blogs en {lang}', viewBlogs: 'Voir les blogs en {lang}', siteHome: 'Page d’accueil du site',
+    downloadedToast: 'Téléchargement terminé !', blogsTitle: 'Blogs en {lang}', viewBlogs: 'Voir les blogs en {lang}', siteHome: 'Page d’accueil du site',
   },
   errors: {
     noteInstagram: 'Remarque : les Reels et publications Instagram doivent provenir d’un compte public.', noteFacebook: 'Remarque : les vidéos Facebook doivent être publiques pour être téléchargées.',

@@ -198,43 +198,6 @@ export async function downloadWithProgress(options: DownloadStreamOptions): Prom
 
     onStatusChange?.('completed');
 
-    // Broadcast realtime event to Admin notification system across tabs
-    try {
-      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-        const bc = new BroadcastChannel('fdownloader_realtime_events');
-        bc.postMessage({
-          type: 'VIDEO_DOWNLOAD',
-          payload: {
-            id: `dl_${Date.now()}`,
-            videoTitle: filename.replace(/\.[^/.]+$/, '').replace(/_/g, ' ') || 'Social Media Video',
-            videoUrl: url,
-            quality: filename.includes('1080') ? '1080p' : filename.includes('720') ? '720p' : filename.includes('.mp3') ? 'MP3' : '360p',
-            downloadedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
-            fileSize: formatFileSize(loadedBytes),
-            duration: '03:20',
-            platform: filename.toLowerCase().includes('reel') ? 'Facebook' : filename.toLowerCase().includes('tiktok') ? 'TikTok' : 'Facebook',
-            ipCountry: 'United States',
-          }
-        });
-        bc.close();
-      }
-      localStorage.setItem('fdownloader_cross_tab_event', JSON.stringify({
-        type: 'VIDEO_DOWNLOAD',
-        payload: {
-          id: `dl_${Date.now()}`,
-          videoTitle: filename.replace(/\.[^/.]+$/, '').replace(/_/g, ' ') || 'Social Media Video',
-          videoUrl: url,
-          quality: filename.includes('1080') ? '1080p' : filename.includes('720') ? '720p' : filename.includes('.mp3') ? 'MP3' : '360p',
-          downloadedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
-          fileSize: formatFileSize(loadedBytes),
-          duration: '03:20',
-          platform: 'Facebook',
-          ipCountry: 'United States',
-        },
-        _t: Date.now()
-      }));
-    } catch {}
-
     return { finalBytes: loadedBytes };
   } catch (err: any) {
     if (signal?.aborted) {
