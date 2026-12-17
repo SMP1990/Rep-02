@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { TopHeader } from '../components/TopHeader';
 import { useAdmin } from '../context/AdminContext';
-import { ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { PermissionPicker } from '../components/PermissionPicker';
+import { EditAccessPanel } from '../components/EditAccessPanel';
+import { adminSave } from '../utils/adminSave';
 
 interface AdminUsersPageProps {
   onOpenMobileMenu: () => void;
@@ -16,18 +19,6 @@ type AdminAccount = {
   active: boolean;
 };
 
-/** Grouped only for readability — the server decides what each one allows. */
-const GROUPS: Record<string, string[]> = {
-  Blog: ['blog.view', 'blog.create', 'blog.edit', 'blog.delete'],
-  Comments: ['comments.view', 'comments.approve', 'comments.delete'],
-  Messages: ['messages.view', 'messages.manage'],
-  Subscribers: ['subscribers.view', 'subscribers.manage'],
-  Media: ['media.manage'],
-  Settings: ['settings.view', 'settings.edit', 'seo.edit'],
-  Backups: ['backup.create', 'backup.restore'],
-  Analytics: ['analytics.view'],
-};
-
 export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu }) => {
   const { showToast } = useAdmin();
   const [list, setList] = useState<AdminAccount[]>([]);
@@ -39,6 +30,7 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
   const [perms, setPerms] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<AdminAccount | null>(null);
 
   const load = () => {
     fetch('/api/admin/users', { credentials: 'same-origin' })
@@ -56,14 +48,6 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
   };
 
   useEffect(load, []);
-
-  const applyPreset = (role: string) => {
-    setForm((f) => ({ ...f, role }));
-    setPerms(presets[role] ? [...presets[role]] : []);
-  };
-
-  const toggle = (p: string) =>
-    setPerms((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
 
   const addUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,14 +74,12 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
     setSaving(false);
   };
 
-  const patch = async (id: string, body: any) => {
-    await fetch(`/api/admin/users/${id}`, {
-      method: 'PATCH',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }).catch(() => {});
+  const patch = async (id: string, body: any, okMessage: string) => {
+    const result = await adminSave('PATCH', `/api/admin/users/${id}`, body);
+    if (result.ok === true) showToast(okMessage, 'success');
+    else showToast(result.message, 'error');
     load();
+    return result.ok;
   };
 
   const remove = async (u: AdminAccount) => {
@@ -105,6 +87,7 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
     const res = await fetch(`/api/admin/users/${u.id}`, { method: 'DELETE', credentials: 'same-origin' });
     const data = await res.json().catch(() => ({}));
     if (!data.success) showToast(data.message || 'Could not remove this admin.', 'error');
+    else if (editing?.id === u.id) setEditing(null);
     load();
   };
 
@@ -157,30 +140,8 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
               </div>
             ))}
 
-            <label className="block text-xs font-bold text-[#2e2440] dark:text-white mb-1">Start from a role</label>
-            <div className="flex flex-wrap gap-2 mb-3">
-              {Object.keys(presets).filter((r) => r !== 'master').map((r) => (
-                <button key={r} type="button" onClick={() => applyPreset(r)}
-                  className={`px-3 py-1.5 text-[11px] font-bold rounded-lg cursor-pointer capitalize ${
-                    form.role === r ? 'bg-[#6d46b8] text-white' : 'bg-white dark:bg-[#241a38] text-[#726c85] dark:text-[#b5a9cd] border border-[#eae3ee] dark:border-[#2e1d4d]'
-                  }`}>{r}</button>
-              ))}
-            </div>
-
-            <p className="text-xs font-bold text-[#2e2440] dark:text-white mb-1.5">Permissions ({perms.length})</p>
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-              {Object.entries(GROUPS).map(([group, items]) => (
-                <div key={group}>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#a29cb2]">{group}</p>
-                  {items.map((p) => (
-                    <label key={p} className="flex items-center gap-2 text-[11px] text-[#2e2440] dark:text-white cursor-pointer py-0.5">
-                      <input type="checkbox" checked={perms.includes(p)} onChange={() => toggle(p)} className="accent-[#6d46b8]" />
-                      <span className="font-mono">{p}</span>
-                    </label>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <PermissionPicker role={form.role} presets={presets} value={perms}
+              onChange={(role, p) => { setForm((f) => ({ ...f, role })); setPerms(p); }} />
 
             {error && <p className="text-[11px] font-semibold text-rose-600 mt-2">{error}</p>}
             <button type="submit" disabled={saving}
@@ -189,7 +150,12 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
             </button>
           </form>
 
-          <div className="lg:col-span-3 bg-white dark:bg-[#181224] rounded-2xl border border-[#eae3ee] dark:border-[#2e1d4d] shadow-xs overflow-x-auto h-fit">
+          <div className="lg:col-span-3 min-w-0">
+          {editing && (
+            <EditAccessPanel key={editing.id} account={editing} presets={presets} onClose={() => setEditing(null)}
+              onSave={(role, permissions) => patch(editing.id, { role, permissions }, `Access of ${editing.name} saved.`)} />
+          )}
+          <div className="bg-white dark:bg-[#181224] rounded-2xl border border-[#eae3ee] dark:border-[#2e1d4d] shadow-xs overflow-x-auto h-fit">
             {loading ? (
               <p className="p-6 text-xs text-[#726c85] dark:text-[#b5a9cd]">Loading admins…</p>
             ) : (
@@ -214,13 +180,21 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
                         }`}>{u.role === 'master' ? 'Master Admin' : u.role}</span>
                       </td>
                       <td className="px-4 py-3 text-xs text-[#726c85] dark:text-[#b5a9cd]">
-                        {u.role === 'master' ? 'Everything' : `${u.permissions.length} allowed`}
+                        {u.role === 'master' ? 'Everything' : (
+                          <>
+                            <span className="block">{u.permissions.length} allowed</span>
+                            <button type="button" onClick={() => setEditing(u)}
+                              className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#6d46b8] dark:text-[#c3a6f5] hover:underline cursor-pointer whitespace-nowrap">
+                              <KeyRound className="w-3.5 h-3.5" /> Change access
+                            </button>
+                          </>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         {u.role === 'master' ? (
                           <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Always active</span>
                         ) : (
-                          <button onClick={() => patch(u.id, { active: !u.active })}
+                          <button onClick={() => patch(u.id, { active: !u.active }, u.active ? `${u.name} is suspended and cannot sign in.` : `${u.name} can sign in again.`)}
                             className={`text-[11px] font-bold cursor-pointer ${u.active ? 'text-emerald-700' : 'text-rose-600'}`}>
                             {u.active ? 'Active' : 'Suspended'}
                           </button>
@@ -239,6 +213,7 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({ onOpenMobileMenu
                 </tbody>
               </table>
             )}
+          </div>
           </div>
         </div>
       </div>
