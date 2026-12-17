@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
   } = useAdmin();
 
   // Split the site name so the last word keeps the gradient treatment.
-  const brandName = (siteSettings?.siteName || 'ASK Downloader').trim();
+  const brandName = (siteSettings?.siteName || 'Toolytip').trim();
   const brandWords = brandName.split(/\s+/);
   const [brandLead, brandTail] =
     brandWords.length > 1
@@ -967,7 +967,7 @@ export const Header: React.FC<HeaderProps> = ({ className = '' }) => {
                   )}
 
                   <p className="text-[10px] text-center text-[#726c85] dark:text-[#887c9f]">
-                    &copy; {new Date().getFullYear()} {siteSettings?.siteName || 'ASK Downloader'}. All rights reserved.
+                    &copy; {new Date().getFullYear()} {siteSettings?.siteName || 'Toolytip'}. All rights reserved.
                   </p>
                 </div>
               </motion.div>

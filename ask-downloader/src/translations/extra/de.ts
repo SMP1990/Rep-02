@@ -42,6 +42,7 @@ export const de: ExtraDict = {
     darkDesc: 'Augenschonende dunkle Farben, die Blendung und Ermüdung nachts reduzieren.',
     searchByTitle: 'Nach Titel oder Kategorie suchen',
     shareTitle: 'Video-Downloadseite teilen',
+    shareMsg: '"{title}" herunterladen - {brand}', shareMsgText: 'Dieses Video als HD-MP4 oder MP3 holen:',
     shareSub: 'Link kopieren oder direkt in sozialen Netzwerken teilen',
     shareSocialHead: 'In sozialen Medien teilen',
     shareNote: 'Jeder mit diesem Link kann das Video in 1080p HD, 720p, 360p oder als MP3 öffnen und herunterladen – ohne Registrierung.',

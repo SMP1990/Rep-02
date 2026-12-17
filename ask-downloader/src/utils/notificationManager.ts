@@ -271,7 +271,7 @@ export function sendDownloadCompleteNotification(
       const notification = new Notification(formattedTitle, {
         body: formattedBody,
         icon: thumbnailUrl || '/favicon.ico',
-        tag: `fdown-${Date.now()}`,
+        tag: `toolytip-${Date.now()}`,
         requireInteraction: isLarge, // Large downloads can stay until clicked
         silent: false,
       });

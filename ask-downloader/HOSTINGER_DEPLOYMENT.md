@@ -50,8 +50,8 @@ If you are running on a Hostinger VPS:
 
 2. **Clone / Upload Project:**
    ```bash
-   git clone <your-repo> /var/www/fdownloader
-   cd /var/www/fdownloader
+   git clone <your-repo> /var/www/toolytip
+   cd /var/www/toolytip
    npm install
    npm run build
    ```

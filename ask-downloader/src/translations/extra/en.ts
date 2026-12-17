@@ -45,6 +45,7 @@ export const en = {
     darkDesc: 'Eye-safe dark palette that cuts glare and eases eye strain at night.',
     searchByTitle: 'Search by Title or Category',
     shareTitle: 'Share Video Download Page',
+    shareMsg: 'Download "{title}" - {brand}', shareMsgText: 'Get this video in HD MP4 or MP3:',
     shareSub: 'Copy the link or share it directly on social platforms',
     shareSocialHead: 'Share to Social Media',
     shareNote: 'Anyone with this link can open and download this video in 1080p HD, 720p, 360p or MP3 — no registration needed.',

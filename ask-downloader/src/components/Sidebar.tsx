@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
               </div>
               <div>
                 <h1 className="font-heading font-bold text-lg leading-tight tracking-tight text-white truncate">
-                  {siteSettings?.siteName || 'ASK Downloader'}
+                  {siteSettings?.siteName || 'Toolytip'}
                 </h1>
                 <p className="text-[11px] font-semibold text-[#f0a8bf] uppercase tracking-wider">
                   Admin Panel

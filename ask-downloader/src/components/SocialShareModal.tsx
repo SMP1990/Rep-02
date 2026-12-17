@@ -13,6 +13,7 @@ import {
   Link 
 } from 'lucide-react';
 import { ExtractedVideoInfo } from '../types.ts';
+import { fill } from '../utils/i18n.ts';
 
 interface SocialShareModalProps {
   isOpen: boolean;
@@ -52,8 +53,9 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
     }
   };
 
-  const shareTitle = `Download "${video.title}" in HD - Facebook Video Downloader`;
-  const shareText = `Download this Facebook video in Full HD MP4 / MP3:`;
+  // Site name and language come from the dictionary, so it fits every platform.
+  const shareTitle = fill(t.ui.shareMsg, { title: video.title });
+  const shareText = t.ui.shareMsgText;
 
   // Social share destination links
   const socialNetworks = [

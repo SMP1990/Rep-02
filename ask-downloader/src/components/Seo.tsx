@@ -16,7 +16,7 @@ import React, { useEffect } from 'react';
  *
  * Usage:
  *   <Seo
- *     title="About Us - ASK Downloader"
+ *     title="About Us - Toolytip"
  *     description="..."
  *     path="/about-us"
  *     jsonLd={buildWebPageSchema(...)}

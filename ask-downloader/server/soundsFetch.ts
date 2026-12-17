@@ -30,7 +30,7 @@ const tikwm: Provider = {
   name: 'tikwm',
   async feed(region) {
     const res = await fetch(`https://www.tikwm.com/api/feed/list?region=${encodeURIComponent(region)}&count=20`, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ASKDownloader/1.0)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Toolytip/1.0)' },
       signal: AbortSignal.timeout(25000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

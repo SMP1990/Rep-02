@@ -50,7 +50,7 @@ export async function saveSoundMp3(id: string, url: string | undefined): Promise
   if (busy) return 'another download is running, try again in a moment';
   busy = true;
   try {
-    const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ASKDownloader/1.0)' }, signal: AbortSignal.timeout(30000), redirect: 'error' });
+    const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Toolytip/1.0)' }, signal: AbortSignal.timeout(30000), redirect: 'error' });
     if (!res.ok) return `download failed (HTTP ${res.status})`;
     const len = Number(res.headers.get('content-length') || 0);
     if (len > MAX_BYTES) return 'file too big';

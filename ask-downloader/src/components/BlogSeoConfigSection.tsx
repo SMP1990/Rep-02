@@ -522,7 +522,7 @@ export const BlogSeoConfigSection: React.FC<BlogSeoConfigSectionProps> = ({
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[12px] font-semibold text-[#202124] dark:text-white leading-tight">
-                      {siteSettings?.siteName || 'ASK Downloader'}
+                      {siteSettings?.siteName || 'Toolytip'}
                     </span>
                     <span className="text-[11px] text-[#4d5156] dark:text-[#bdc1c6] truncate max-w-xs font-mono">
                       {window.location.host} › blog › {displaySlug}

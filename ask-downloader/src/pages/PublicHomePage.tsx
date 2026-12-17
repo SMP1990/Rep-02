@@ -111,7 +111,7 @@ export const PublicHomePage: React.FC = () => {
 
     const isAudio = quality.format === 'MP3' || String(quality.quality || '').includes('Audio');
     const extension = isAudio ? 'mp3' : 'mp4';
-    const cleanTitle = (video.title || 'fdownloader_video')
+    const cleanTitle = (video.title || 'toolytip_video')
       .replace(/[^\w\s-]/gi, '')
       .trim()
       .substring(0, 40)

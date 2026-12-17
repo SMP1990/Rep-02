@@ -1,4 +1,4 @@
-# ASK Downloader — instructions for Claude Code
+# Toolytip (earlier name: ASK Downloader) — instructions for Claude Code
 
 Social video downloader (Facebook, TikTok, Instagram, Twitter/X, Pinterest, Reddit,
 Threads, Dailymotion) with a blog, an admin dashboard and RankMath-level SEO.

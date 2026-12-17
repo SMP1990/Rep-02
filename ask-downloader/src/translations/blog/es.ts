@@ -33,7 +33,7 @@ export const ES_POSTS: LanguagePostMap = {
 
 1. **Encuentra el Reel:** Abre la aplicación de Facebook y localiza el video o Reel que deseas guardar.
 2. **Copia el enlace:** Haz clic en los tres puntos (...) o en la flecha de compartir y selecciona **Copiar enlace**.
-3. **Abre ASK Downloader:** Pega el enlace en la barra de búsqueda de nuestra plataforma.
+3. **Abre {brand}:** Pega el enlace en la barra de búsqueda de nuestra plataforma.
 4. **Selecciona 1080p:** Nuestro sistema detecta automáticamente la mejor calidad disponible. Haz clic en **Descargar 1080p MP4**.
 5. **Guardado instantáneo:** El archivo se descargará directamente en tu dispositivo sin marcas de agua.
 
@@ -56,7 +56,7 @@ La resolución representa el número de píxeles en pantalla, mientras que el bi
 - **720p HD (1280x720):** Excelente para móviles con un 40% menos de peso en archivo.
 - **360p Estándar:** La mejor opción para conexiones lentas o descargas rápidas.
 
-ASK Downloader combina automáticamente el bitrate óptimo con audio estéreo sin desfases para garantizar descargas perfectas.`,
+{brand} combina automáticamente el bitrate óptimo con audio estéreo sin desfases para garantizar descargas perfectas.`,
   },
   post_3: {
     title: 'Mejores Prácticas para Archivar Videos de Redes Sociales y Derechos de Autor',
@@ -168,11 +168,11 @@ Siguiendo estas pautas podrás construir una biblioteca multimedia organizada si
   },
   post_4: {
     title: 'Próximamente: Motor de Descarga 4K y Sincronización en la Nube',
-    excerpt: 'Un vistazo exclusivo a ASK Downloader v3.0, con soporte para resoluciones 4K, guardado directo en Google Drive y mejoras móviles.',
+    excerpt: 'Un vistazo exclusivo a {brand} v3.0, con soporte para resoluciones 4K, guardado directo en Google Drive y mejoras móviles.',
     category: 'Anuncios y Novedades',
     readTime: '3 min de lectura',
     authorRole: 'Especialista Senior en Producción de Video',
-    content: `Estamos modernizando continuamente la infraestructura interna de ASK Downloader. Esto es lo que llegará en la próxima gran actualización:
+    content: `Estamos modernizando continuamente la infraestructura interna de {brand}. Esto es lo que llegará en la próxima gran actualización:
 
 ### Novedades en desarrollo:
 - **Descarga en 4K Ultra HD:** Soporte para códecs AV1 y VP9 de máxima eficiencia para resoluciones de 2160p reales.

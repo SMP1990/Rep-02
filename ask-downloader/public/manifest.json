@@ -1,6 +1,6 @@
 {
-  "name": "ASK Downloader - Free Social Video & MP3 Downloader",
-  "short_name": "ASK Downloader",
+  "name": "Toolytip - Free Social Video & MP3 Downloader",
+  "short_name": "Toolytip",
   "description": "Download videos from Facebook, TikTok, Instagram, Twitter, and more in 1080p Full HD and MP3 audio for free without watermarks.",
   "start_url": "/",
   "display": "standalone",

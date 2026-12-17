@@ -122,7 +122,7 @@ export const LoginPage: React.FC = () => {
           
           <div className="flex items-center gap-2">
             <h1 className="font-heading text-2xl font-bold text-[#2e2440] dark:text-white tracking-tight">
-              {siteSettings?.siteName || 'ASK Downloader'}
+              {siteSettings?.siteName || 'Toolytip'}
             </h1>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#f1e9fb] text-[#6d46b8] border border-[#a78bda]/30">
               Admin

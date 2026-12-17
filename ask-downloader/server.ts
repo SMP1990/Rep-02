@@ -1,5 +1,5 @@
 /**
- * Facebook Video Downloader - Backend Express Server
+ * Toolytip - Backend Express Server
  * Ready for deployment on Hostinger (Node.js application / VPS with PM2 or Passenger)
  */
 
@@ -2364,7 +2364,7 @@ app.delete('/api/admin/redirects', requirePermission('settings.edit'), (req: Req
 app.get('/api/admin/backup', requirePermission('backup.create'), async (req: Request, res: Response): Promise<any> => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
   const dump = await store.exportAll();
-  res.setHeader('Content-Disposition', `attachment; filename="fdownloader-backup-${new Date().toISOString().slice(0, 10)}.json"`);
+  res.setHeader('Content-Disposition', `attachment; filename="toolytip-backup-${new Date().toISOString().slice(0, 10)}.json"`);
   res.setHeader('Content-Type', 'application/json');
   return res.send(JSON.stringify(dump, null, 2));
 });
@@ -3095,7 +3095,7 @@ async function startServer() {
     prefetchBgModels();
     prefetchWmModel();
     startSoundsScheduler();
-    console.log(`ASK Downloader Server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Toolytip Server listening on http://0.0.0.0:${PORT}`);
     findFfmpeg().then((p) => console.log(`[startup] ffmpeg: ${p || 'NOT runnable'}`));
     getYtdlp().then(() => console.log(`[startup] yt-dlp: ${ytdlpStatus().note}`));
     // Retry any page translations a past save couldn't finish (daily limit, outage).

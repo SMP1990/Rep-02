@@ -42,6 +42,7 @@ export const pt: ExtraDict = {
     darkDesc: 'Paleta escura que reduz o brilho e o cansaço visual à noite.',
     searchByTitle: 'Pesquisar por título ou categoria',
     shareTitle: 'Compartilhar página de download do vídeo',
+    shareMsg: 'Baixe "{title}" - {brand}', shareMsgText: 'Obtenha este vídeo em HD MP4 ou MP3:',
     shareSub: 'Copie o link ou compartilhe direto nas redes sociais',
     shareSocialHead: 'Compartilhar nas redes sociais',
     shareNote: 'Qualquer pessoa com este link pode abrir e baixar este vídeo em 1080p HD, 720p, 360p ou MP3 — sem cadastro.',

@@ -639,7 +639,7 @@ export const INITIAL_BLOG_COMMENTS: BlogComment[] = [
 ];
 
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
-  siteName: 'ASK Downloader',
+  siteName: 'Toolytip',
   siteTagline: 'Fastest Free Social Video & MP3 Downloader',
   contactEmail: 'support@example.com',
   metaDescription: 'Download videos, reels, and stories from Facebook, Instagram, TikTok, Twitter/X, Pinterest, Reddit, Threads and Dailymotion in 1080p Full HD MP4, or convert them to MP3 audio — free, and without watermarks.',
@@ -685,7 +685,7 @@ export const INITIAL_CONTACT_MESSAGES: ContactMessage[] = [
     email: 'marcus.vance@agencyflow.com',
     topic: 'business',
     topicLabel: 'Business & Partnership Inquiries',
-    message: 'Hi ASK Downloader team, we are building a creator workflow analytics dashboard and would like to integrate your high-speed video extractor via an enterprise REST API. Do you offer bulk rate limits or custom whitelisting?',
+    message: 'Hi Toolytip team, we are building a creator workflow analytics dashboard and would like to integrate your high-speed video extractor via an enterprise REST API. Do you offer bulk rate limits or custom whitelisting?',
     status: 'unread',
     createdAt: '2026-09-12 07:42',
     ipCountry: 'United Kingdom',
@@ -725,7 +725,7 @@ export const INITIAL_CONTACT_MESSAGES: ContactMessage[] = [
     email: 'notices@vanguard-ip.law',
     topic: 'legal',
     topicLabel: 'Copyright / DMCA Takedown',
-    message: 'Formal copyright inquiry regarding stream proxy routing. Please confirm that ASK Downloader does not store, host, or cache user video assets on remote servers.',
+    message: 'Formal copyright inquiry regarding stream proxy routing. Please confirm that Toolytip does not store, host, or cache user video assets on remote servers.',
     status: 'replied',
     createdAt: '2026-09-08 14:05',
     readAt: '2026-09-08 14:20',

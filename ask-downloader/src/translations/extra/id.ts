@@ -42,6 +42,7 @@ export const id: ExtraDict = {
     darkDesc: 'Palet gelap ramah mata yang mengurangi silau dan lelah mata di malam hari.',
     searchByTitle: 'Cari berdasarkan judul atau kategori',
     shareTitle: 'Bagikan Halaman Unduhan Video',
+    shareMsg: 'Unduh "{title}" - {brand}', shareMsgText: 'Dapatkan video ini dalam HD MP4 atau MP3:',
     shareSub: 'Salin tautan atau bagikan langsung ke media sosial',
     shareSocialHead: 'Bagikan ke Media Sosial',
     shareNote: 'Siapa pun yang memiliki tautan ini bisa membuka dan mengunduh video ini dalam 1080p HD, 720p, 360p, atau MP3 — tanpa daftar.',

@@ -42,6 +42,7 @@ export const fr: ExtraDict = {
     darkDesc: 'Palette sombre qui réduit l’éblouissement et la fatigue visuelle la nuit.',
     searchByTitle: 'Rechercher par titre ou catégorie',
     shareTitle: 'Partager la page de téléchargement',
+    shareMsg: 'Télécharger "{title}" - {brand}', shareMsgText: 'Obtenez cette vidéo en HD MP4 ou MP3 :',
     shareSub: 'Copiez le lien ou partagez-le directement sur les réseaux sociaux',
     shareSocialHead: 'Partager sur les réseaux sociaux',
     shareNote: 'Toute personne disposant de ce lien peut ouvrir et télécharger cette vidéo en 1080p HD, 720p, 360p ou MP3, sans inscription.',

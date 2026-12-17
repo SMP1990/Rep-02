@@ -1,5 +1,5 @@
 /**
- * TypeScript types for Facebook Video Downloader
+ * TypeScript types for Toolytip
  */
 
 export interface VideoQualityOption {

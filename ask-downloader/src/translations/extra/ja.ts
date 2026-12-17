@@ -42,6 +42,7 @@ export const ja: ExtraDict = {
     darkDesc: 'まぶしさと目の疲れを抑える、夜に優しいダークカラー。',
     searchByTitle: 'タイトルやカテゴリで検索',
     shareTitle: '動画ダウンロードページを共有',
+    shareMsg: '「{title}」をダウンロード - {brand}', shareMsgText: 'この動画をHD MP4またはMP3で入手:',
     shareSub: 'リンクをコピー、またはSNSで直接共有',
     shareSocialHead: 'SNSで共有',
     shareNote: 'このリンクがあれば、誰でも登録なしでこの動画を1080p HD・720p・360p・MP3で開いてダウンロードできます。',
