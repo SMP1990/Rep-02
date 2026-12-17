@@ -157,9 +157,9 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
     updateFaqsContent(faqsList);
   };
 
-  const handleResetDefaults = () => {
+  const handleResetDefaults = async () => {
     if (window.confirm('Reset the Hero, Features and FAQs to their built-in content? This saves at once and cannot be undone. Pages and Translations are not affected.')) {
-      resetLandingContent();
+      if (!(await resetLandingContent())) return;
       // The forms show the built-in content at once (landingContent here
       // still holds the old values until the next render).
       setHeroForm(INITIAL_LANDING_CONTENT.hero);

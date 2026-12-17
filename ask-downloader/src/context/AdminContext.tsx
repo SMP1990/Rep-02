@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { adminSave } from '../utils/adminSave';
 import { confirmLeave } from '../utils/unsavedGuard';
 import type { ToolsContent } from '../config/toolPages';
 import { 
@@ -78,10 +79,10 @@ interface AdminContextType {
 
   // Content Editor
   landingContent: LandingContent;
-  updateHeroContent: (hero: LandingContent['hero']) => void;
-  updateFeaturesContent: (features: LandingContent['features']) => void;
-  updateFaqsContent: (faqs: LandingContent['faqs']) => void;
-  resetLandingContent: () => void;
+  updateHeroContent: (hero: LandingContent['hero']) => Promise<boolean>;
+  updateFeaturesContent: (features: LandingContent['features']) => Promise<boolean>;
+  updateFaqsContent: (faqs: LandingContent['faqs']) => Promise<boolean>;
+  resetLandingContent: () => Promise<boolean>;
 
   // Blog Manager
   blogPosts: BlogPost[];
@@ -126,7 +127,7 @@ interface AdminContextType {
   // Settings
   siteSettings: SiteSettings;
   sitePages: any;
-  updateSitePages: (pages: any) => void;
+  updateSitePages: (pages: any) => Promise<boolean>;
   /** Machine translations of the page text: { [text]: { [lang]: translation } }. */
   pageTranslations: Record<string, Record<string, string>>;
   /** Re-reads the translations after the admin corrects one. */
@@ -134,7 +135,7 @@ interface AdminContextType {
   /** Admin -> Tools SEO & FAQ, per tool id (src/config/toolPages.ts). */
   toolsContent: ToolsContent;
   setToolsContent: (content: ToolsContent) => void;
-  updateSiteSettings: (settings: Partial<SiteSettings>) => void;
+  updateSiteSettings: (settings: Partial<SiteSettings>) => Promise<boolean>;
   updateAdminProfile: (name: string, email: string, avatar: string) => void;
   changePassword: (oldPass: string, newPass: string) => { success: boolean; message: string };
 
@@ -893,12 +894,20 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       message,
       timestamp: 'Just now',
       createdAtMs: Date.now(),
-      durationMs: 4000,
+      durationMs: type === 'error' ? 10000 : 4000,
     };
     setActiveToasts(prev => [newToast, ...prev.slice(0, 3)]);
     setTimeout(() => {
       setToast(prev => ({ ...prev, show: false }));
     }, 3600);
+  };
+
+  /** Saves on the server; the success message appears only when it really was saved. */
+  const saveAndTell = async (method: string, url: string, body: unknown, okMessage: string, okType: 'success' | 'info' = 'success') => {
+    const result = await adminSave(method, url, body);
+    if (result.ok === true) showToast(okMessage, okType);
+    else showToast(result.message, 'error');
+    return result.ok;
   };
 
   const hideToast = () => setToast(prev => ({ ...prev, show: false }));
@@ -1169,14 +1178,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [pageTranslations, setPageTranslations] = useState<Record<string, Record<string, string>>>({});
   const [toolsContent, setToolsContent] = useState<ToolsContent>({});
 
-  const updateSitePages = (pages: any) => {
-    setSitePages(pages);
-    fetch('/api/admin/site-pages', {
-      method: 'PUT', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sitePages: pages }),
-    }).catch(() => {});
-    showToast('Page content updated!', 'success');
+  const updateSitePages = async (pages: any) => {
+    const ok = await saveAndTell('PUT', '/api/admin/site-pages', { sitePages: pages }, 'Page content updated!');
+    if (ok) setSitePages(pages);
+    return ok;
   };
 
   // Site settings and landing content come from the SERVER, so every
@@ -1203,29 +1208,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .then((d) => { if (d?.pageTranslations) setPageTranslations(d.pageTranslations); })
       .catch(() => {});
   };
-
-  // Push admin edits back to the server (skipping the initial load).
-  const settingsSynced = React.useRef(false);
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    if (!settingsSynced.current) { settingsSynced.current = true; return; }
-    fetch('/api/admin/site-settings', {
-      method: 'PUT', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ siteSettings }),
-    }).catch(() => {});
-  }, [siteSettings, isAuthenticated]);
-
-  const contentSynced = React.useRef(false);
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    if (!contentSynced.current) { contentSynced.current = true; return; }
-    fetch('/api/admin/landing-content', {
-      method: 'PUT', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ landingContent }),
-    }).catch(() => {});
-  }, [landingContent, isAuthenticated]);
 
   // Subscribers live on the SERVER — one shared list, so a visitor who
   // subscribes actually appears in the admin's list.
@@ -1284,8 +1266,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const deleteSubscriber = (id: string) => {
     setSubscribers(prev => prev.filter(s => s.id !== id));
-    fetch(`/api/admin/subscribers/${id}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
-    showToast('Subscriber removed from list.', 'info');
+    void saveAndTell('DELETE', `/api/admin/subscribers/${id}`, undefined, 'Subscriber removed from list.', 'info');
   };
 
   const exportSubscribersCsv = () => {
@@ -1308,30 +1289,34 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Downloads
   const deleteDownloadStat = (id: string) => {
     setDownloadStats(prev => prev.filter(d => d.id !== id));
-    fetch(`/api/admin/stats/${id}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
-    showToast('Download record deleted.', 'info');
+    void saveAndTell('DELETE', `/api/admin/stats/${id}`, undefined, 'Download record deleted.', 'info');
   };
 
   // Content Editor Updates
-  const updateHeroContent = (hero: LandingContent['hero']) => {
-    setLandingContent(prev => ({ ...prev, hero }));
-    showToast('Hero section content saved successfully!', 'success');
+  // One save at a time, each on top of the last saved content, so two quick
+  // saves (Hero, then FAQs) cannot undo each other.
+  const landingRef = React.useRef(landingContent);
+  landingRef.current = landingContent;
+  const landingQueue = React.useRef<Promise<unknown>>(Promise.resolve());
+  const saveLanding = (change: Partial<LandingContent>, okMessage: string, okType: 'success' | 'info' = 'success'): Promise<boolean> => {
+    const run = landingQueue.current.then(async () => {
+      const next = { ...landingRef.current, ...change };
+      const ok = await saveAndTell('PUT', '/api/admin/landing-content', { landingContent: next }, okMessage, okType);
+      if (ok) { landingRef.current = next; setLandingContent(next); }
+      return ok;
+    });
+    landingQueue.current = run.catch(() => {});
+    return run;
   };
 
-  const updateFeaturesContent = (features: LandingContent['features']) => {
-    setLandingContent(prev => ({ ...prev, features }));
-    showToast('Features section updated successfully!', 'success');
-  };
-
-  const updateFaqsContent = (faqs: LandingContent['faqs']) => {
-    setLandingContent(prev => ({ ...prev, faqs }));
-    showToast('FAQ questions & answers saved!', 'success');
-  };
-
-  const resetLandingContent = () => {
-    setLandingContent(INITIAL_LANDING_CONTENT);
-    showToast('Landing content reset to factory defaults.', 'info');
-  };
+  const updateHeroContent = (hero: LandingContent['hero']) =>
+    saveLanding({ hero }, 'Hero section content saved successfully!');
+  const updateFeaturesContent = (features: LandingContent['features']) =>
+    saveLanding({ features }, 'Features section updated successfully!');
+  const updateFaqsContent = (faqs: LandingContent['faqs']) =>
+    saveLanding({ faqs }, 'FAQ questions & answers saved!');
+  const resetLandingContent = () =>
+    saveLanding(INITIAL_LANDING_CONTENT, 'Landing content reset to factory defaults.', 'info');
 
   // Blog CRUD
   // Real download numbers come from the server. "downloadTotals" stays
@@ -1379,18 +1364,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadBlogFromServer(isAuthenticated);
   }, [isAuthenticated, loadBlogFromServer]);
 
-  // Categories are saved as one list whenever they change.
-  const categoriesSynced = React.useRef(false);
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    if (!categoriesSynced.current) { categoriesSynced.current = true; return; }
-    fetch('/api/admin/blog-categories', {
-      method: 'PUT',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categories: blogCategories }),
-    }).catch(() => {});
-  }, [blogCategories, isAuthenticated]);
+  // Categories are saved as one list.
+  const saveCategories = (categories: BlogCategory[], okMessage: string, okType: 'success' | 'info' = 'success') => {
+    setBlogCategories(categories);
+    void saveAndTell('PUT', '/api/admin/blog-categories', { categories }, okMessage, okType);
+  };
 
   /** Renaming or deleting a category also changes the category stored on
    * each affected post. Those posts must be saved on the server as well,
@@ -1408,15 +1386,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
   };
 
-  const saveBlogToServer = (method: string, url: string, body?: any) => {
-    fetch(url, {
-      method,
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
-    }).catch(() => {});
-  };
-
   const addBlogPost = (newPostData: Omit<BlogPost, 'id' | 'views' | 'publishedAt' | 'updatedAt'>) => {
     const now = new Date().toISOString().slice(0, 10);
     const post: BlogPost = {
@@ -1427,8 +1396,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       views: 1,
     };
     setBlogPosts(prev => [post, ...prev]);
-    saveBlogToServer('POST', '/api/admin/blog', { post });
-    showToast(`Article "${post.title.slice(0, 30)}..." ${post.status === 'published' ? 'published' : 'saved as draft'}!`, 'success');
+    void saveAndTell('POST', '/api/admin/blog', { post }, `Article "${post.title.slice(0, 30)}..." ${post.status === 'published' ? 'published' : 'saved as draft'}!`, 'success');
     return post;
   };
 
@@ -1442,15 +1410,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
     const stamped = contentChanged ? { ...updates, updatedAt: new Date().toISOString().slice(0, 10) } : updates;
     setBlogPosts(prev => prev.map(p => (p.id === id ? { ...p, ...stamped } : p)));
-    saveBlogToServer('PATCH', `/api/admin/blog/${id}`, { updates: stamped });
-    showToast('Article updated successfully!', 'success');
+    void saveAndTell('PATCH', `/api/admin/blog/${id}`, { updates: stamped }, 'Article updated successfully!', 'success');
   };
 
   const deleteBlogPost = (id: string) => {
     setBlogPosts(prev => prev.filter(p => p.id !== id));
     setBlogComments(prev => prev.filter(c => c.postId !== id));
-    saveBlogToServer('DELETE', `/api/admin/blog/${id}`);
-    showToast('Article deleted.', 'info');
+    void saveAndTell('DELETE', `/api/admin/blog/${id}`, undefined, 'Article deleted.', 'info');
   };
 
   const togglePostStatus = (id: string) => {
@@ -1459,8 +1425,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (p.id === id) {
           const nextStatus = p.status === 'published' ? 'draft' : 'published';
           // Publishing or unpublishing does not change the article itself.
-          saveBlogToServer('PATCH', `/api/admin/blog/${id}`, { updates: { status: nextStatus } });
-          showToast(`Post is now ${nextStatus.toUpperCase()}`, 'info');
+          void saveAndTell('PATCH', `/api/admin/blog/${id}`, { updates: { status: nextStatus } }, `Post is now ${nextStatus.toUpperCase()}`, 'info');
           return { ...p, status: nextStatus };
         }
         return p;
@@ -1497,8 +1462,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       createdAt: new Date().toISOString().slice(0, 10),
     };
 
-    setBlogCategories(prev => [...prev, newCat]);
-    showToast(`Category "${newCat.name}" added successfully!`, 'success');
+    saveCategories([...blogCategories, newCat], `Category "${newCat.name}" added successfully!`);
     return { success: true, category: newCat };
   };
 
@@ -1519,8 +1483,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const oldName = target.name;
 
-    setBlogCategories(prev =>
-      prev.map(c => (c.id === id ? { ...c, ...updates, name: newName } : c))
+    saveCategories(
+      blogCategories.map(c => (c.id === id ? { ...c, ...updates, name: newName } : c)),
+      `Category "${newName}" updated!`
     );
 
     // If the category name changed, cascade update to existing blog posts
@@ -1531,7 +1496,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
     }
 
-    showToast(`Category "${newName}" updated!`, 'success');
     return { success: true };
   };
 
@@ -1558,8 +1522,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
     }
 
-    setBlogCategories(remaining);
-    showToast(
+    saveCategories(
+      remaining,
       affectedPosts.length > 0
         ? `Category "${categoryToDelete.name}" deleted. ${affectedPosts.length} post(s) moved to "${targetReassignCat.name}".`
         : `Category "${categoryToDelete.name}" deleted.`,
@@ -1569,9 +1533,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Settings
-  const updateSiteSettings = (settingsUpdates: Partial<SiteSettings>) => {
-    setSiteSettings(prev => ({ ...prev, ...settingsUpdates }));
-    showToast('Site settings updated!', 'success');
+  const updateSiteSettings = async (settingsUpdates: Partial<SiteSettings>) => {
+    const next = { ...siteSettings, ...settingsUpdates };
+    const ok = await saveAndTell('PUT', '/api/admin/site-settings', { siteSettings: next }, 'Site settings updated!');
+    if (ok) setSiteSettings(next);
+    return ok;
   };
 
   const updateAdminProfile = (name: string, email: string, avatar: string) => {
@@ -1579,12 +1545,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setAdminUser({ ...adminUser, name, email, avatar });
       // Persist on the server so the profile and avatar are not tied to
       // this one browser.
-      fetch('/api/admin/profile', {
-        method: 'PUT', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile: { name, email, avatar } }),
-      }).catch(() => {});
-      showToast('Admin profile details updated!', 'success');
+      void saveAndTell('PUT', '/api/admin/profile', { profile: { name, email, avatar } }, 'Admin profile details updated!');
     }
   };
 
@@ -1680,32 +1641,25 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => clearInterval(t);
   }, [isAuthenticated, loadCommentsFromServer]);
 
-  const setCommentStatusOnServer = (id: string, status: string) => {
-    fetch(`/api/admin/comments/${id}`, {
-      method: 'PATCH', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    }).catch(() => {});
+  const setCommentStatusOnServer = (id: string, status: string, okMessage: string, okType: 'success' | 'info' = 'info') => {
+    void saveAndTell('PATCH', `/api/admin/comments/${id}`, { status }, okMessage, okType);
   };
 
   const approveBlogComment = (id: string) => {
     setBlogComments(prev =>
       prev.map(c => (c.id === id ? { ...c, status: 'approved' } : c))
     );
-    setCommentStatusOnServer(id, 'approved');
-    showToast('Comment approved! It is now visible on the blog post.', 'success');
+    setCommentStatusOnServer(id, 'approved', 'Comment approved! It is now visible on the blog post.', 'success');
   };
 
   const rejectBlogComment = (id: string) => {
     setBlogComments(prev => prev.map(c => (c.id === id ? { ...c, status: 'rejected' as const } : c)));
-    setCommentStatusOnServer(id, 'rejected');
-    showToast('Comment rejected. It will not appear on the blog.', 'info');
+    setCommentStatusOnServer(id, 'rejected', 'Comment rejected. It will not appear on the blog.', 'info');
   };
 
   const deleteBlogComment = (id: string) => {
     setBlogComments(prev => prev.filter(c => c.id !== id));
-    fetch(`/api/admin/comments/${id}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
-    showToast('Comment removed.', 'info');
+    void saveAndTell('DELETE', `/api/admin/comments/${id}`, undefined, 'Comment removed.', 'info');
   };
 
   const toggleCommentStatus = (id: string) => {
@@ -1713,8 +1667,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       prev.map(c => {
         if (c.id === id) {
           const nextStatus = c.status === 'approved' ? 'pending' : 'approved';
-          setCommentStatusOnServer(id, nextStatus);
-          showToast(`Comment status changed to ${nextStatus}.`, 'info');
+          setCommentStatusOnServer(id, nextStatus, `Comment status changed to ${nextStatus}.`, 'info');
           return { ...c, status: nextStatus };
         }
         return c;
@@ -1804,30 +1757,21 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => clearInterval(t);
   }, [isAuthenticated, refreshMessagesFromServer]);
 
-  const updateMessageOnServer = async (id: string, body: any) => {
-    try {
-      await fetch(`/api/admin/messages/${id}`, {
-        method: 'PATCH', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-    } catch {}
-  };
+  const updateMessageOnServer = (id: string, body: any, okMessage: string, okType: 'success' | 'info' = 'info') =>
+    void saveAndTell('PATCH', `/api/admin/messages/${id}`, body, okMessage, okType);
 
   const markMessageAsRead = (id: string) => {
     setContactMessages(prev =>
       prev.map(m => (m.id === id ? { ...m, status: 'read', readAt: new Date().toISOString().slice(0, 16).replace('T', ' ') } : m))
     );
-    updateMessageOnServer(id, { status: 'read' });
-    showToast('Message marked as read.', 'info');
+    updateMessageOnServer(id, { status: 'read' }, 'Message marked as read.', 'info');
   };
 
   const markMessageAsUnread = (id: string) => {
     setContactMessages(prev =>
       prev.map(m => (m.id === id ? { ...m, status: 'unread', readAt: undefined } : m))
     );
-    updateMessageOnServer(id, { status: 'unread' });
-    showToast('Message marked as unread.', 'info');
+    updateMessageOnServer(id, { status: 'unread' }, 'Message marked as unread.', 'info');
   };
 
   const markMessageAsReplied = (id: string, notes?: string) => {
@@ -1839,22 +1783,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         repliedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
       } : m))
     );
-    updateMessageOnServer(id, { status: 'replied', replyNotes: notes });
-    showToast('Message status updated to Replied.', 'success');
+    updateMessageOnServer(id, { status: 'replied', replyNotes: notes }, 'Message status updated to Replied.', 'success');
   };
 
   const archiveContactMessage = (id: string) => {
     setContactMessages(prev =>
       prev.map(m => (m.id === id ? { ...m, status: 'archived' } : m))
     );
-    updateMessageOnServer(id, { status: 'archived' });
-    showToast('Message archived.', 'info');
+    updateMessageOnServer(id, { status: 'archived' }, 'Message archived.', 'info');
   };
 
   const deleteContactMessage = (id: string) => {
     setContactMessages(prev => prev.filter(m => m.id !== id));
-    fetch(`/api/admin/messages/${id}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
-    showToast('Message deleted.', 'info');
+    void saveAndTell('DELETE', `/api/admin/messages/${id}`, undefined, 'Message deleted.', 'info');
   };
 
   const exportMessagesCsv = () => {
