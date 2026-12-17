@@ -1,0 +1,6 @@
+// node pdf-sheet.cjs <pdf> <outDir> <pages>: picture of every A5 page, 6 per sheet, to check the layout.
+const { start } = require('./cdp.cjs'); const sharp = require('F:/ask-downloader/ask-downloader/node_modules/sharp'); const fs = require('fs');
+(async () => { const [, , pdf, out, n] = process.argv; fs.mkdirSync(out, { recursive: true }); const b = await start(9343); const f = [];
+  try { await b.view(900, 1200, 1); for (let p = 1; p <= +n; p++) { await b.go(`file:///${pdf}?v=${p}&t=${Date.now()}#page=${p}&zoom=page-fit&toolbar=0&navpanes=0`, p < 3 ? 9000 : 4500); const o = `${out}/p${String(p).padStart(2, '0')}.png`; await b.viewShot(o); f.push(o); } } finally { b.close(); }
+  const W = 620, H = 860; for (let s = 0; s * 6 < f.length; s++) { const c = await Promise.all(f.slice(s * 6, s * 6 + 6).map(async (x, i) => ({ input: await sharp(x).extract({ left: 40, top: 0, width: 820, height: 1160 }).resize(W - 6, H - 6, { fit: 'fill' }).toBuffer(), left: (i % 3) * W + 3, top: Math.floor(i / 3) * H + 3 }))); await sharp({ create: { width: W * 3, height: H * 2, channels: 3, background: '#555' } }).composite(c).png().toFile(`${out}/sheet${s + 1}.png`); }
+})().catch((e) => { console.error('ERR', e.message); process.exit(1); });

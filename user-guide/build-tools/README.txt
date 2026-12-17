@@ -7,3 +7,7 @@ Edit the text in ../src/part1.html, part2a.html, part2b.html, part3.html and the
 4. build-guide.cjs joins the parts into ../Sounds-User-Guide.html and prints ../Sounds-User-Guide.pdf (A4).
 5. pdf-pages.cjs + sheet.cjs make picture sheets of the PDF pages for checking the layout.
 The scripts contain paths of the machine they were written on: adjust them before running.
+
+"How to edit your website pages" guide (../pages-guide, A5 so it reads well in WhatsApp):
+text = guide.body.html, style = guide.css. shots-pages.cjs takes the pictures (site on port 3990 as above), build-pages-guide.cjs makes the PDF,
+pdf-sheet.cjs <pdf> <outDir> <pages> makes picture sheets for checking.
