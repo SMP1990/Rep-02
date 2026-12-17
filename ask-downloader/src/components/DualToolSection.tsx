@@ -51,6 +51,15 @@ export const DualToolSection: React.FC<DualToolSectionProps> = ({
   const [externalThUrl, setExternalThUrl] = useState<string | null>(null);
   const [externalDmUrl, setExternalDmUrl] = useState<string | null>(null);
 
+  // "Start again" empties the box: without this, the old link would be looked
+  // up once more when the card is rebuilt.
+  const [seenReset, setSeenReset] = useState(resetSignal);
+  if (seenReset !== resetSignal) {
+    setSeenReset(resetSignal);
+    [setExternalUniversalUrl, setExternalFbUrl, setExternalIgUrl, setExternalTtUrl, setExternalTwUrl,
+      setExternalPinUrl, setExternalRdUrl, setExternalThUrl, setExternalDmUrl].forEach((clear) => clear(null));
+  }
+
   // Handle deep-linked URL from browser query, clipboard, or history drawer
   useEffect(() => {
     if (!deepLinkedUrl) return;

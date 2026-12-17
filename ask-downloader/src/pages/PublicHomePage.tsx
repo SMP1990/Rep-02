@@ -5,6 +5,7 @@ import { useGsapHome } from '../hooks/useGsapHome.ts';
 import { motion, AnimatePresence } from 'motion/react';
 import { Header } from '../components/Header.tsx';
 import { DualToolSection } from '../components/DualToolSection.tsx';
+import { readSharedVideoUrl } from '../utils/sharedLink.ts';
 import { HomeBlogSection } from '../components/HomeBlogSection.tsx';
 import { ToolsSection } from '../components/ToolsSection.tsx';
 import { PlatformButtons } from '../components/PlatformButtons';
@@ -87,6 +88,8 @@ export const PublicHomePage: React.FC = () => {
   useLayoutEffect(() => {
     removeHeroShell();
   }, []);
+  // Opened from a shared link (/?url=<video link>): look that video up at once.
+  const [sharedVideoUrl] = useState(() => readSharedVideoUrl(window.location.search));
   // Phones: the hero's text and platform buttons start folded (see the hero).
   const [heroMoreOpen, setHeroMoreOpen] = useState(false);
 
@@ -351,6 +354,7 @@ export const PublicHomePage: React.FC = () => {
           downloadingId={downloadingId}
           downloadProgress={downloadProgress}
           onSaveToHistory={handleSaveToHistory}
+          deepLinkedUrl={sharedVideoUrl}
           resetSignal={homeResetKey}
         />
       </motion.section>
