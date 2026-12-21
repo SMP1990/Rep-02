@@ -25,15 +25,12 @@ import {
 } from '../utils/audioChimes';
 import { 
   INITIAL_ADMIN_USER, 
-  INITIAL_SUBSCRIBERS, 
-  INITIAL_DOWNLOAD_STATS, 
   INITIAL_LANDING_CONTENT, 
   INITIAL_SITE_SETTINGS,
   INITIAL_BLOG_CATEGORIES,
-  INITIAL_BLOG_COMMENTS,
-  INITIAL_CONTACT_MESSAGES,
   INITIAL_SITE_PAGES,
 } from '../data/mockAdminData';
+import { isDefaultName, roleLabel, type MyAccount } from '../config/adminAccess';
 import { INITIAL_BLOG_POSTS } from '../data/blogSeed.ts';
 import { isBlogLanguage, type BlogLanguage } from '../config/blogLanguages.ts';
 import { setBrandName } from '../config/brand.ts';
@@ -47,7 +44,13 @@ interface ToastState {
 interface AdminContextType {
   // Auth & Navigation
   isAuthenticated: boolean;
+  /** The shared site profile (Settings → Admin Profile). For "who is signed in" use `account`. */
   adminUser: AdminUser | null;
+  /** The signed-in account: undefined while loading, null when the server gave no answer. */
+  me: MyAccount | null | undefined;
+  /** How that account is shown in the dashboard and on posts it writes. */
+  account: { name: string; email: string; role: string; avatar: string };
+  can: (permission: string) => boolean;
   currentRoute: RouteType;
   activePostSlug: string | null;
   activeBlogSlug: string | null;
@@ -375,8 +378,35 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     const saved = localStorage.getItem('fdownloader_admin_user');
-    return saved ? JSON.parse(saved) : INITIAL_ADMIN_USER;
+    const user: AdminUser = saved ? JSON.parse(saved) : INITIAL_ADMIN_USER;
+    return isDefaultName(user.name) ? { ...user, name: INITIAL_ADMIN_USER.name } : user;
   });
+
+  // Who is signed in and what they may do. Asked again when the window gets
+  // focus: another tab may have signed in with a different account.
+  const [me, setMe] = useState<MyAccount | null | undefined>(undefined);
+  useEffect(() => {
+    if (!isAuthenticated) { setMe(undefined); return; }
+    let active = true;
+    const load = () => fetch('/api/admin/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (active) setMe((prev) => d?.user ?? prev ?? null); })
+      .catch(() => { if (active) setMe((prev) => prev ?? null); });
+    load();
+    window.addEventListener('focus', load);
+    return () => { active = false; window.removeEventListener('focus', load); };
+  }, [isAuthenticated]);
+  const can = (permission: string) => !me || me.permissions.includes(permission);
+  const isStaff = !!me && me.role !== 'master';
+  const account = {
+    name: (!isStaff && !isDefaultName(adminUser?.name) ? adminUser?.name : me?.name) || 'Admin',
+    email: me?.email || adminUser?.email || '',
+    role: me ? roleLabel(me.role) : '',
+    avatar: isStaff ? '' : adminUser?.avatar || '',
+  };
+  /** Changes with the account or its rights: the private lists load again. */
+  const accessKey = me === undefined ? '' : me ? `${me.id}:${me.permissions.join()}` : 'unknown';
+  const mayLoad = (permission: string) => isAuthenticated && me !== undefined && can(permission);
 
   const [currentRoute, setCurrentRouteState] = useState<RouteType>(() => {
     const isAuth = localStorage.getItem('fdownloader_admin_auth') === 'true';
@@ -405,16 +435,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return parseCurrentLocation(isAuth).language;
   });
 
-  // Data states with localStorage persistence
-  const [subscribers, setSubscribers] = useState<Subscriber[]>(() => {
-    const saved = localStorage.getItem('fdownloader_subscribers');
-    return saved ? JSON.parse(saved) : INITIAL_SUBSCRIBERS;
-  });
+  // Private lists: from the server only, never kept in the browser, where the next
+  // account signing in on this computer could see them.
+  const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
 
-  const [downloadStats, setDownloadStats] = useState<DownloadStat[]>(() => {
-    const saved = localStorage.getItem('fdownloader_download_stats');
-    return saved ? JSON.parse(saved) : INITIAL_DOWNLOAD_STATS;
-  });
+  const [downloadStats, setDownloadStats] = useState<DownloadStat[]>([]);
 
   const [landingContent, setLandingContent] = useState<LandingContent>(() => {
     const fromServer = bootConfig()?.landingContent;
@@ -469,15 +494,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Keeps every `{brand}` in the interface in step with Settings → Site Name.
   useEffect(() => { setBrandName(siteSettings.siteName); }, [siteSettings.siteName]);
 
-  const [blogComments, setBlogComments] = useState<BlogComment[]>(() => {
-    const saved = localStorage.getItem('fdownloader_blog_comments');
-    return saved ? JSON.parse(saved) : INITIAL_BLOG_COMMENTS;
-  });
+  const [blogComments, setBlogComments] = useState<BlogComment[]>([]);
 
-  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() => {
-    const saved = localStorage.getItem('fdownloader_contact_messages');
-    return saved ? JSON.parse(saved) : INITIAL_CONTACT_MESSAGES;
-  });
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
 
   // Toast notification state
   const [toast, setToast] = useState<ToastState>({
@@ -487,13 +506,17 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   // Sync to localStorage
+  // Copies kept by earlier versions.
   useEffect(() => {
-    localStorage.setItem('fdownloader_subscribers', JSON.stringify(subscribers));
-  }, [subscribers]);
+    ['subscribers', 'download_stats', 'blog_comments', 'contact_messages', 'notifications_history']
+      .forEach((k) => localStorage.removeItem(`fdownloader_${k}`));
+  }, []);
 
+  // Another account (or signed out): forget what the previous one could see.
   useEffect(() => {
-    localStorage.setItem('fdownloader_download_stats', JSON.stringify(downloadStats));
-  }, [downloadStats]);
+    setSubscribers([]); setDownloadStats([]); setBlogComments([]); setContactMessages([]); setNotificationsHistory([]);
+    setDownloadTotals({ total: 0, byQuality: {}, byPlatform: {}, byDate: {} });
+  }, [accessKey]);
 
   useEffect(() => {
     localStorage.setItem('fdownloader_landing_content', JSON.stringify(landingContent));
@@ -512,14 +535,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [siteSettings]);
 
   useEffect(() => {
-    localStorage.setItem('fdownloader_blog_comments', JSON.stringify(blogComments));
-  }, [blogComments]);
-
-  useEffect(() => {
-    localStorage.setItem('fdownloader_contact_messages', JSON.stringify(contactMessages));
-  }, [contactMessages]);
-
-  useEffect(() => {
     if (adminUser) {
       localStorage.setItem('fdownloader_admin_user', JSON.stringify(adminUser));
     }
@@ -527,13 +542,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Real-time Toasts & Notification System
   const [activeToasts, setActiveToasts] = useState<AdminRealtimeToast[]>([]);
-  const [notificationsHistory, setNotificationsHistory] = useState<AdminRealtimeToast[]>(() => {
-    try {
-      const saved = localStorage.getItem('fdownloader_notifications_history');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return [];
-  });
+  const [notificationsHistory, setNotificationsHistory] = useState<AdminRealtimeToast[]>([]);
   const [notificationSoundEnabled, setNotificationSoundEnabled] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('fdownloader_notification_sound');
@@ -586,7 +595,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadNotificationsFromServer();
     const t = setInterval(loadNotificationsFromServer, 45000);
     return () => clearInterval(t);
-  }, [isAuthenticated, loadNotificationsFromServer]);
+  }, [isAuthenticated, accessKey, loadNotificationsFromServer]);
 
   const sendReadToServer = (body: any) => {
     fetch('/api/admin/notifications/read', {
@@ -1107,15 +1116,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return { success: false, error: data.message || 'Invalid email or password.' };
       }
 
-      const updatedUser: AdminUser = {
-        ...(adminUser || INITIAL_ADMIN_USER),
-        email: trimmedEmail,
-        lastLogin: 'Just now',
-      };
-
       sessionCheckSupersededRef.current = true;
-      setAdminUser(updatedUser);
-      localStorage.setItem('fdownloader_admin_user', JSON.stringify(updatedUser));
+      setMe(data.user ?? null);
+      if (data.user?.role === 'master') {
+        setAdminUser((prev) => ({ ...(prev || INITIAL_ADMIN_USER), email: trimmedEmail, lastLogin: 'Just now' }));
+      }
       setIsAuthenticated(true);
       if (remember) {
         localStorage.setItem('fdownloader_admin_auth', 'true');
@@ -1134,7 +1139,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           window.location.hash = 'dashboard';
         }
       }
-      showToast(`Welcome back, ${updatedUser.name}!`, 'success');
+      showToast(`Welcome back, ${data.user?.name || 'Admin'}!`, 'success');
       return { success: true };
     } catch {
       return { success: false, error: 'Could not reach the server. Please try again.' };
@@ -1224,8 +1229,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) loadSubscribersFromServer();
-  }, [isAuthenticated, loadSubscribersFromServer]);
+    if (mayLoad('subscribers.view')) loadSubscribersFromServer();
+  }, [accessKey, loadSubscribersFromServer]);
 
   const addSubscriber = (email: string, source: string = 'Admin Panel Manual Entry') => {
     const trimmed = email.trim().toLowerCase();
@@ -1332,7 +1337,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!mayLoad('analytics.view')) return;
     const load = () => {
       fetch('/api/admin/stats', { credentials: 'same-origin' })
         .then((r) => (r.ok ? r.json() : null))
@@ -1346,7 +1351,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     load();
     const t = setInterval(load, 60000);
     return () => clearInterval(t);
-  }, [isAuthenticated]);
+  }, [accessKey]);
 
   // Blog lives on the SERVER so visitors and search engines see the same
   // posts the admin writes. Everyone loads the published list; the admin
@@ -1640,11 +1645,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!mayLoad('comments.view')) return;
     loadCommentsFromServer();
     const t = setInterval(loadCommentsFromServer, 60000);
     return () => clearInterval(t);
-  }, [isAuthenticated, loadCommentsFromServer]);
+  }, [accessKey, loadCommentsFromServer]);
 
   const setCommentStatusOnServer = (id: string, status: string, okMessage: string, okType: 'success' | 'info' = 'info') => {
     void saveAndTell('PATCH', `/api/admin/comments/${id}`, { status }, okMessage, okType);
@@ -1756,11 +1761,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!mayLoad('messages.view')) return;
     refreshMessagesFromServer();
     const t = setInterval(refreshMessagesFromServer, 60000);
     return () => clearInterval(t);
-  }, [isAuthenticated, refreshMessagesFromServer]);
+  }, [accessKey, refreshMessagesFromServer]);
 
   const updateMessageOnServer = (id: string, body: any, okMessage: string, okType: 'success' | 'info' = 'info') =>
     void saveAndTell('PATCH', `/api/admin/messages/${id}`, body, okMessage, okType);
@@ -1838,6 +1843,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         isAuthenticated,
         adminUser,
+        me,
+        account,
+        can,
         currentRoute,
         activePostSlug,
         activeBlogSlug: activePostSlug,

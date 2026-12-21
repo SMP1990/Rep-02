@@ -1,4 +1,4 @@
-import { AdminUser, Subscriber, DownloadStat, BlogPost, LandingContent, SiteSettings, BlogCategory, BlogComment, ContactMessage } from '../types/admin';
+import { AdminUser, BlogPost, LandingContent, SiteSettings, BlogCategory } from '../types/admin';
 
 export const INITIAL_BLOG_CATEGORIES: BlogCategory[] = [
   {
@@ -37,162 +37,12 @@ export const INITIAL_BLOG_CATEGORIES: BlogCategory[] = [
 
 export const INITIAL_ADMIN_USER: AdminUser = {
   id: 'admin_1',
-  name: 'Super Admin',
+  name: 'Admin',
   email: 'admin@example.com',
-  role: 'Super Administrator',
+  role: 'Administrator',
   avatar: '',
   lastLogin: 'Today at 09:42 AM',
 };
-
-export const INITIAL_SUBSCRIBERS: Subscriber[] = [
-  { id: 'sub_1', email: 'sarah.connor@gmail.com', subscribedAt: '2026-09-11 14:23', status: 'active', source: 'Download Footer Modal' },
-  { id: 'sub_2', email: 'alex.rivera@techpulse.io', subscribedAt: '2026-09-10 19:45', status: 'active', source: 'Blog Newsletter Box' },
-  { id: 'sub_3', email: 'david.miller88@yahoo.com', subscribedAt: '2026-09-09 11:12', status: 'active', source: 'Homepage Exit Intent' },
-  { id: 'sub_4', email: 'elena.rostova@designhub.co', subscribedAt: '2026-09-08 08:30', status: 'active', source: 'Blog Newsletter Box' },
-  { id: 'sub_5', email: 'marcus.vance@outlook.com', subscribedAt: '2026-09-07 16:54', status: 'active', source: 'Download Completion Toast' },
-  { id: 'sub_6', email: 'chloe.dupont@paris-agency.fr', subscribedAt: '2026-09-06 21:05', status: 'active', source: 'Blog Newsletter Box' },
-  { id: 'sub_7', email: 'johan.berg@nordicdigital.se', subscribedAt: '2026-09-05 13:20', status: 'unsubscribed', source: 'Homepage Banner' },
-  { id: 'sub_8', email: 'maria.santos@gmail.com', subscribedAt: '2026-09-04 10:15', status: 'active', source: 'Download Footer Modal' },
-  { id: 'sub_9', email: 'kevin.tran@bayarea.dev', subscribedAt: '2026-09-03 17:40', status: 'active', source: 'Blog Newsletter Box' },
-  { id: 'sub_10', email: 'amira.hassan@cairo-media.eg', subscribedAt: '2026-09-02 12:08', status: 'active', source: 'Homepage Banner' },
-  { id: 'sub_11', email: 'liam.o_connor@dublintech.ie', subscribedAt: '2026-09-01 15:50', status: 'active', source: 'Download Footer Modal' },
-  { id: 'sub_12', email: 'hannah.schmidt@berlin-creatives.de', subscribedAt: '2026-08-30 09:14', status: 'active', source: 'Blog Newsletter Box' },
-];
-
-export const INITIAL_DOWNLOAD_STATS: DownloadStat[] = [
-  {
-    id: 'dl_101',
-    videoTitle: 'Grand Canyon Scenic 4K Drone Footage • Nature Documentary',
-    videoUrl: 'https://www.facebook.com/watch/?v=1092837465928174',
-    quality: '1080p',
-    downloadedAt: '2026-09-12 00:18',
-    fileSize: '48.2 MB',
-    duration: '03:42',
-    platform: 'Facebook',
-    ipCountry: 'United States',
-  },
-  {
-    id: 'dl_102',
-    videoTitle: 'Easy 5-Minute Pasta Recipe • Quick Kitchen Hacks #Cooking',
-    videoUrl: 'https://www.facebook.com/reel/987123654321987',
-    quality: '720p',
-    downloadedAt: '2026-09-11 23:55',
-    fileSize: '18.4 MB',
-    duration: '00:58',
-    platform: 'Facebook',
-    ipCountry: 'Canada',
-  },
-  {
-    id: 'dl_103',
-    videoTitle: 'Tech Conference 2026 Keynote Presentation Highlights',
-    videoUrl: 'https://www.facebook.com/techwatch/videos/849201948271',
-    quality: 'MP3',
-    downloadedAt: '2026-09-11 22:40',
-    fileSize: '4.8 MB',
-    duration: '14:20',
-    platform: 'Facebook',
-    ipCountry: 'United Kingdom',
-  },
-  {
-    id: 'dl_104',
-    videoTitle: 'Tokyo Night Walk in Rainy Shinjuku • Relaxing Ambience',
-    videoUrl: 'https://www.facebook.com/japanexplore/videos/558192849102',
-    quality: '1080p',
-    downloadedAt: '2026-09-11 21:14',
-    fileSize: '62.1 MB',
-    duration: '05:10',
-    platform: 'Facebook',
-    ipCountry: 'Germany',
-  },
-  {
-    id: 'dl_105',
-    videoTitle: 'Street Workout Calisthenics Routine & Progression Guide',
-    videoUrl: 'https://www.facebook.com/reel/339182746192847',
-    quality: '720p',
-    downloadedAt: '2026-09-11 19:30',
-    fileSize: '22.6 MB',
-    duration: '01:15',
-    platform: 'Facebook',
-    ipCountry: 'France',
-  },
-  {
-    id: 'dl_106',
-    videoTitle: 'Indie Folk Acoustic Melody • Clean Audio Track',
-    videoUrl: 'https://www.facebook.com/musicshare/videos/471029481928',
-    quality: 'MP3',
-    downloadedAt: '2026-09-11 18:02',
-    fileSize: '3.6 MB',
-    duration: '03:12',
-    platform: 'Facebook',
-    ipCountry: 'Australia',
-  },
-  {
-    id: 'dl_107',
-    videoTitle: 'SpaceX Starship Launch Re-entry Slow Motion Capture',
-    videoUrl: 'https://www.facebook.com/spacefan/videos/781920491823',
-    quality: '1080p',
-    downloadedAt: '2026-09-11 16:45',
-    fileSize: '54.9 MB',
-    duration: '02:40',
-    platform: 'Facebook',
-    ipCountry: 'United States',
-  },
-  {
-    id: 'dl_108',
-    videoTitle: 'Ceramic Pottery Wheel Mastery • ASMR Satisfying Video',
-    videoUrl: 'https://www.facebook.com/reel/112938475619284',
-    quality: '360p',
-    downloadedAt: '2026-09-11 14:10',
-    fileSize: '9.2 MB',
-    duration: '01:30',
-    platform: 'Facebook',
-    ipCountry: 'Brazil',
-  },
-  {
-    id: 'dl_109',
-    videoTitle: 'Wildlife Photography Safari in Serengeti National Park',
-    videoUrl: 'https://www.facebook.com/wildplanet/videos/993827104928',
-    quality: '1080p',
-    downloadedAt: '2026-09-11 11:22',
-    fileSize: '71.5 MB',
-    duration: '06:15',
-    platform: 'Facebook',
-    ipCountry: 'Netherlands',
-  },
-  {
-    id: 'dl_110',
-    videoTitle: 'Modern Architecture Minimalist Villa Tour in Zurich',
-    videoUrl: 'https://www.facebook.com/designdigest/videos/661928374910',
-    quality: '720p',
-    downloadedAt: '2026-09-11 09:05',
-    fileSize: '31.4 MB',
-    duration: '02:50',
-    platform: 'Facebook',
-    ipCountry: 'Switzerland',
-  },
-  {
-    id: 'dl_111',
-    videoTitle: 'Lo-Fi Chill Beats for Studying & Relaxation Episode 4',
-    videoUrl: 'https://www.facebook.com/chillhop/videos/229104928174',
-    quality: 'MP3',
-    downloadedAt: '2026-09-10 22:50',
-    fileSize: '6.1 MB',
-    duration: '08:45',
-    platform: 'Facebook',
-    ipCountry: 'Japan',
-  },
-  {
-    id: 'dl_112',
-    videoTitle: 'Standup Comedy Viral Clip • City Life & Public Transit',
-    videoUrl: 'https://www.facebook.com/reel/772819304918274',
-    quality: '720p',
-    downloadedAt: '2026-09-10 20:15',
-    fileSize: '16.8 MB',
-    duration: '01:05',
-    platform: 'Facebook',
-    ipCountry: 'United Kingdom',
-  },
-];
 
 export const INITIAL_LANDING_CONTENT: LandingContent = {
   hero: {
@@ -587,57 +437,6 @@ Stay tuned for our upcoming beta release next month!`,
   },
 ];
 
-export const INITIAL_BLOG_COMMENTS: BlogComment[] = [
-  {
-    id: 'comm_1',
-    postId: 'post_1',
-    postTitle: 'How to Download Facebook Reels in 1080p Full HD Without Watermark',
-    postSlug: 'how-to-download-facebook-reels-1080p-no-watermark',
-    authorName: 'Alex Rivera',
-    authorEmail: 'alex.rivera@example.com',
-    website: 'https://alexrivera.design',
-    content: 'This completely solved my issue with Facebook Reels dropping quality when saved on iOS Safari! Works flawlessly and lightning fast.',
-    createdAt: '2026-09-09 14:22',
-    status: 'approved',
-  },
-  {
-    id: 'comm_2',
-    postId: 'post_1',
-    postTitle: 'How to Download Facebook Reels in 1080p Full HD Without Watermark',
-    postSlug: 'how-to-download-facebook-reels-1080p-no-watermark',
-    authorName: 'Elena Rostova',
-    authorEmail: 'elena@creativeflow.io',
-    website: '',
-    content: 'The tip about extracting MP3 audio directly without downloading the video is pure gold. Saves so much mobile bandwidth when editing reels!',
-    createdAt: '2026-09-10 09:15',
-    status: 'approved',
-  },
-  {
-    id: 'comm_3',
-    postId: 'post_1',
-    postTitle: 'How to Download Facebook Reels in 1080p Full HD Without Watermark',
-    postSlug: 'how-to-download-facebook-reels-1080p-no-watermark',
-    authorName: 'Liam Harper',
-    authorEmail: 'liam.harper@cryptoinsights.org',
-    website: 'https://liamharper.tech',
-    content: 'Does {brand} support saving videos directly to an external USB-C drive on newer M-series iPads via the Files app?',
-    createdAt: '2026-09-12 08:30',
-    status: 'pending',
-  },
-  {
-    id: 'comm_4',
-    postId: 'post_2',
-    postTitle: 'Top 7 Video Formats Explained: MP4, WebM, MKV, and Bitrates',
-    postSlug: 'video-formats-explained-mp4-webm-bitrates',
-    authorName: 'Devon Miles',
-    authorEmail: 'devon@techdaily.net',
-    website: '',
-    content: 'Great breakdown of H.264 container bitrates. Looking forward to your upcoming AV1 4K upgrade guide!',
-    createdAt: '2026-09-11 18:45',
-    status: 'pending',
-  },
-];
-
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
   siteName: 'Toolytip',
   siteTagline: 'Fastest Free Social Video & MP3 Downloader',
@@ -665,78 +464,6 @@ export const INITIAL_SITE_SETTINGS: SiteSettings = {
   verifyPinterest: '',
   verifyFacebookDomain: '',
 };
-
-export const INITIAL_CONTACT_MESSAGES: ContactMessage[] = [
-  {
-    id: 'msg_101',
-    name: 'Sarah Jenkins',
-    email: 'sarah.j@digitalcreators.io',
-    topic: 'download-issue',
-    topicLabel: 'Video Download Issue (URL not parsing)',
-    message: 'Hello, I was trying to download a public Facebook reel from a verified news page, but received a "Failed to parse stream" notice. The video URL is https://www.facebook.com/watch/?v=9823412384. Could you please look into this stream format?',
-    status: 'unread',
-    createdAt: '2026-09-12 08:15',
-    ipCountry: 'United States',
-    userAgent: 'Chrome 128 / macOS 14.5'
-  },
-  {
-    id: 'msg_102',
-    name: 'Marcus Vance',
-    email: 'marcus.vance@agencyflow.com',
-    topic: 'business',
-    topicLabel: 'Business & Partnership Inquiries',
-    message: 'Hi Toolytip team, we are building a creator workflow analytics dashboard and would like to integrate your high-speed video extractor via an enterprise REST API. Do you offer bulk rate limits or custom whitelisting?',
-    status: 'unread',
-    createdAt: '2026-09-12 07:42',
-    ipCountry: 'United Kingdom',
-    userAgent: 'Safari 17 / iOS 17.6'
-  },
-  {
-    id: 'msg_103',
-    name: 'David Kim',
-    email: 'david.kim@streamline.kr',
-    topic: 'feature-request',
-    topicLabel: 'New Platform or Feature Request',
-    message: 'Love how fast the Facebook and TikTok downloaders work! Would it be possible to add direct batch download support or subtitle (.srt) extraction for educational lectures in the future?',
-    status: 'read',
-    createdAt: '2026-09-11 16:30',
-    readAt: '2026-09-11 17:05',
-    ipCountry: 'South Korea',
-    userAgent: 'Edge 128 / Windows 11'
-  },
-  {
-    id: 'msg_104',
-    name: 'Elena Rostova',
-    email: 'elena@creativeflow.io',
-    topic: 'feedback',
-    topicLabel: 'General Feedback or Compliment',
-    message: 'Just wanted to say thank you for keeping the platform completely free, without invasive popups or watermarks. The 1080p full HD rendering speed is incredible!',
-    status: 'replied',
-    createdAt: '2026-09-10 11:20',
-    readAt: '2026-09-10 11:45',
-    repliedAt: '2026-09-10 12:10',
-    replyNotes: 'Replied thanking Elena for the warm feedback and mentioned upcoming batch downloader features.',
-    ipCountry: 'Germany',
-    userAgent: 'Firefox 130 / Linux Ubuntu'
-  },
-  {
-    id: 'msg_105',
-    name: 'Legal Counsel (Vanguard IP)',
-    email: 'notices@vanguard-ip.law',
-    topic: 'legal',
-    topicLabel: 'Copyright / DMCA Takedown',
-    message: 'Formal copyright inquiry regarding stream proxy routing. Please confirm that Toolytip does not store, host, or cache user video assets on remote servers.',
-    status: 'replied',
-    createdAt: '2026-09-08 14:05',
-    readAt: '2026-09-08 14:20',
-    repliedAt: '2026-09-08 15:00',
-    replyNotes: 'Provided official technical architecture documentation confirming client-side direct CDN stream pass-through with 0 server-side persistence.',
-    ipCountry: 'United States',
-    userAgent: 'Chrome 128 / Windows 11'
-  }
-];
-
-
 
 /** Editable content of the About Us and Contact pages. */
 export const INITIAL_SITE_PAGES = {

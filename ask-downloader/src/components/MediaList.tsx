@@ -9,7 +9,8 @@ interface Props {
   items: MediaItem[]; // already filtered and sorted
   sort: SortOrder;
   edits: Record<string, string>;
-  onEdit: (key: string, alt: string) => void;
+  /** Left out for an account that may not change ALT texts. */
+  onEdit?: (key: string, alt: string) => void;
   onDelete: (item: MediaItem) => void;
 }
 

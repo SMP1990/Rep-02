@@ -2367,7 +2367,7 @@ registerSoundsRoutes(app, requirePermission('settings.view'), requirePermission(
 registerPublicSoundsRoutes(app);
 
 /** 301 Redirect Manager (admin). */
-app.get('/api/admin/redirects', requirePermission('settings.view'), (_req: Request, res: Response): any => {
+app.get('/api/admin/redirects', requirePermission('settings.edit'), (_req: Request, res: Response): any => {
   return res.json({ redirects: listRedirects() });
 });
 

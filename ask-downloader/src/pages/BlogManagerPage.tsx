@@ -58,11 +58,12 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
     deleteBlogComment,
     toggleCommentStatus,
     pendingCommentsCount,
-    adminUser 
+    account
   } = useAdmin();
 
+  const can = useMyAccess();
   // Active Tab: 'articles' or 'comments'
-  const [activeTab, setActiveTab] = useState<'articles' | 'comments' | 'categories'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'comments' | 'categories'>(can('blog.view') ? 'articles' : 'comments');
   const [saveError, setSaveError] = useState('');
 
 
@@ -198,8 +199,8 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
 
   const approvedCount = blogComments.filter(c => c.status === 'approved').length;
 
-  const can = useMyAccess();
   const canPublish = can('blog.publish');
+  const canEditCategories = can('blog.edit') && canPublish;
   /** Without the publish right a live post is closed: an edit would go live at once. */
   const canEditPost = (post: BlogPost) => can('blog.edit') && (canPublish || post.status !== 'published');
 
@@ -215,8 +216,8 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
     // Starts empty: sample text left in by mistake used to get published.
     setFormContent('');
     setFormStatus(canPublish ? initialStatus : 'draft');
-    setFormAuthorName(adminUser?.name || 'Admin');
-    setFormAuthorAvatar(adminUser?.avatar || '');
+    setFormAuthorName(account.name);
+    setFormAuthorAvatar(account.avatar);
     setFormAuthorRole('Content Editor');
     setFormAuthorBio('Writes guides on downloading and saving social media video and audio content.');
     setFormReadTime('4 min read');
@@ -238,7 +239,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
     setFormCoverImageAlt(post.coverImageAlt || '');
     setFormContent(post.content);
     setFormStatus(post.status);
-    setFormAuthorName(post.authorName || adminUser?.name || 'Admin');
+    setFormAuthorName(post.authorName || account.name);
     setFormAuthorAvatar(post.authorAvatar || '');
     setFormAuthorRole(post.authorRole || 'Content Editor');
     setFormAuthorBio(post.authorBio || 'Writes guides on downloading and saving social media video and audio content.');
@@ -387,7 +388,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
 
       {/* TOP NAVIGATION TABS: ARTICLES vs COMMENTS */}
       <div className="flex items-center gap-2 mb-6 border-b border-[#eae3ee] dark:border-white/10 pb-1">
-        <button
+        {can('blog.view') && <button
           onClick={() => setActiveTab('articles')}
           className={`flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             activeTab === 'articles'
@@ -402,9 +403,9 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
           }`}>
             {blogPosts.length}
           </span>
-        </button>
+        </button>}
 
-        <button
+        {can('comments.view') && <button
           onClick={() => setActiveTab('comments')}
           className={`flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl transition-all cursor-pointer relative ${
             activeTab === 'comments'
@@ -424,9 +425,9 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
               {pendingCommentsCount} Pending
             </span>
           )}
-        </button>
+        </button>}
 
-        <button
+        {canEditCategories && <button
           onClick={() => setActiveTab('categories')}
           className={`flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
             activeTab === 'categories'
@@ -441,7 +442,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
           }`}>
             {blogCategories.length}
           </span>
-        </button>
+        </button>}
       </div>
 
       {/* ========================================================================= */}

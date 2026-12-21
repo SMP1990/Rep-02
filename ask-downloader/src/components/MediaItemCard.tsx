@@ -21,7 +21,7 @@ const OPENS_INLINE = ['image', 'video', 'audio'];
 interface Props {
   item: MediaItem;
   edits: Record<string, string>;
-  onEdit: (key: string, alt: string) => void;
+  onEdit?: (key: string, alt: string) => void;
   onDelete: (item: MediaItem) => void;
 }
 
@@ -108,7 +108,8 @@ export const MediaItemCard: React.FC<Props> = ({ item, edits, onEdit, onDelete }
                   <input
                     value={value}
                     maxLength={160}
-                    onChange={(e) => onEdit(key, e.target.value)}
+                    readOnly={!onEdit}
+                    onChange={(e) => onEdit?.(key, e.target.value)}
                     placeholder={u.kind === 'cover' ? `Empty — "${u.postTitle}" is used` : 'Describe this image…'}
                     className={`flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs bg-[#f6f0f4] dark:bg-[#0e0a17] border focus:outline-none focus:ring-2 focus:ring-[#6d46b8]/40 ${
                       key in edits ? 'border-[#6d46b8]' : 'border-[#eae3ee] dark:border-white/10'

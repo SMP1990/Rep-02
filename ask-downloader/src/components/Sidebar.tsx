@@ -2,6 +2,7 @@ import React from 'react';
 import { useAdmin } from '../context/AdminContext';
 import { RouteType } from '../types/admin';
 import { ThemeToggle } from './ThemeToggle';
+import { canOpenScreen } from '../config/adminAccess';
 import { initialsAvatar } from '../utils/imageUpload.ts';
 import {   LayoutDashboard,
   ShieldCheck,
@@ -29,7 +30,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) => {
-  const { currentRoute, setCurrentRoute, logout, subscribers, blogPosts, adminUser, unreadMessagesCount, siteSettings } = useAdmin();
+  const { currentRoute, setCurrentRoute, logout, subscribers, blogPosts, me, account, unreadMessagesCount, siteSettings } = useAdmin();
 
   const navItems: Array<{
     route: RouteType;
@@ -178,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
             <div className="px-3 pb-1 text-[11px] font-bold text-white/50 uppercase tracking-wider">
               Management
             </div>
-            {navItems.map((item) => {
+            {navItems.filter((item) => canOpenScreen(item.route, me)).map((item) => {
               const Icon = item.icon;
               const isActive = currentRoute === item.route;
               return (
@@ -261,17 +262,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, setMobileOpen }) =
           <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/10 border border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src={adminUser?.avatar || initialsAvatar(adminUser?.name || 'Admin')}
-                alt={adminUser?.name || 'Admin'}
+                src={account.avatar || initialsAvatar(account.name)}
+                alt={account.name}
                 className="w-9 h-9 rounded-full object-cover border border-white/30 shrink-0"
               />
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white truncate">
-                  {adminUser?.name || 'Admin'}
+                  {account.name}
                 </p>
-                <p className="text-[11px] text-white/70 truncate">
-                  {adminUser?.email || 'admin@example.com'}
-                </p>
+                <p className="text-[11px] text-white/70 truncate" title={account.email}>{account.email}</p>
+                {account.role && <p className="text-[11px] font-semibold text-[#f0a8bf] truncate">{account.role}</p>}
               </div>
             </div>
 

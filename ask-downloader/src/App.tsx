@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { Toast } from './components/Toast';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { Sidebar } from './components/Sidebar';
+import { AdminScreenGate } from './components/AdminScreenGate';
 
 // Every page is loaded on demand (its own chunk) instead of all at once —
 // most visitors only ever need the public downloader pages, so the heavy
@@ -260,6 +261,7 @@ const AppContent: React.FC = () => {
       {/* Main Content Area on the Right */}
       <div className="flex-1 md:ml-68 lg:ml-72 min-h-screen flex flex-col">
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <AdminScreenGate onOpenMobileMenu={() => setMobileOpen(true)}>
           {currentRoute === 'dashboard' && (
             <DashboardOverview onOpenMobileMenu={() => setMobileOpen(true)} />
           )}
@@ -299,6 +301,7 @@ const AppContent: React.FC = () => {
           {currentRoute === 'settings' && (
             <SettingsPage onOpenMobileMenu={() => setMobileOpen(true)} />
           )}
+          </AdminScreenGate>
         </main>
 
         {/* Admin Dashboard Footer */}

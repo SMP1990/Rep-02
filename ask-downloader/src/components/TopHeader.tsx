@@ -22,7 +22,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenMobileMenu,
   actionButton,
 }) => {
-  const { adminUser, setCurrentRoute, logout } = useAdmin();
+  const { account, setCurrentRoute, logout } = useAdmin();
 
   return (
     <header className="mb-8">
@@ -82,8 +82,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {/* Admin Avatar Preview & Logout */}
           <div className="flex items-center gap-2 pl-1 border-l border-[#eae3ee] dark:border-[#2e1d4d]">
             <img
-              src={adminUser?.avatar || initialsAvatar(adminUser?.name || 'Admin')}
-              alt={adminUser?.name || 'Admin Profile'}
+              src={account.avatar || initialsAvatar(account.name)}
+              alt={account.name}
+              title={[account.name, account.role].filter(Boolean).join(' · ')}
               className="w-9 h-9 rounded-xl object-cover border-2 border-white dark:border-[#3e2e5c] shadow-xs"
             />
             <button

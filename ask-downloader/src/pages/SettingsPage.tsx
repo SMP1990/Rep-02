@@ -37,6 +37,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
 
   const { 
     adminUser, 
+    account,
     updateAdminProfile, 
     changePassword, 
     siteSettings, 
@@ -45,9 +46,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
   } = useAdmin();
 
   // Profile Form
-  const [name, setName] = useState(adminUser?.name || 'Admin');
-  const [email, setEmail] = useState(adminUser?.email || 'admin@example.com');
-  const [avatar, setAvatar] = useState(adminUser?.avatar || '');
+  const [name, setName] = useState((can('settings.edit') ? adminUser?.name : account.name) || 'Admin');
+  const [email, setEmail] = useState((can('settings.edit') ? adminUser?.email : account.email) || '');
+  const [avatar, setAvatar] = useState((can('settings.edit') ? adminUser?.avatar : account.avatar) || '');
 
   // Password Form
   const [currentPass, setCurrentPass] = useState('');

@@ -6,7 +6,6 @@ import {
   Users,
   Film,
   BookOpen,
-  TrendingUp,
   ArrowUpRight,
   Clock,
   ChevronRight,
@@ -20,7 +19,11 @@ interface DashboardOverviewProps {
 }
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobileMenu }) => {
-  const { subscribers, downloadStats, downloadTotals, blogPosts, setCurrentRoute, contactMessages, unreadMessagesCount } = useAdmin();
+  const { subscribers, downloadStats, downloadTotals, blogPosts, setCurrentRoute, contactMessages, unreadMessagesCount, can } = useAdmin();
+  const seesStats = can('analytics.view');
+  const seesBlog = can('blog.view');
+  const seesSubscribers = can('subscribers.view');
+  const editsSite = can('settings.edit');
   const [chartRange, setChartRange] = useState<'7d' | '30d'>('7d');
   const [activeChartPoint, setActiveChartPoint] = useState<number | null>(null);
 
@@ -29,14 +32,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
   const publishedBlogPosts = blogPosts.filter(p => p.status === 'published').length;
   const draftBlogPosts = blogPosts.filter(p => p.status === 'draft').length;
 
-  // Mock aggregated stats based on download data
   // Real count from the server, not an invented baseline.
   const totalDownloadsCount = downloadTotals.total;
-  const mostDownloaded = downloadStats[0] || {
-    videoTitle: 'Grand Canyon Scenic 4K Drone Footage • Nature Documentary',
-    quality: '1080p',
-    fileSize: '48.2 MB',
-  };
+  const latestDownload = downloadStats[0];
 
   // Real chart data, built from the per-day download counts the server
   // keeps. These used to be hardcoded arrays, so the chart showed made-up
@@ -99,18 +97,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
     <div className="animate-fade-in">
       <TopHeader
         title="Dashboard Overview"
-        subtitle="Real-time control metrics, video download activity, and blog performance."
+        subtitle={seesStats ? 'Download activity and blog numbers.' : 'Welcome. Use the menu to open what your account can work on.'}
         onOpenMobileMenu={onOpenMobileMenu}
-        actionButton={{
+        actionButton={can('blog.create') ? {
           label: "New Blog Post",
           onClick: () => setCurrentRoute('blog-manager'),
-        }}
+        } : undefined}
       />
 
       {/* STAT CARDS ROW */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
         {/* Card 1: Total Downloads */}
-        <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
+        {seesStats && <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#726c85] dark:text-[#b5a9cd] uppercase tracking-wider">
               Total Downloads
@@ -124,18 +122,13 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
               {totalDownloadsCount.toLocaleString()}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-emerald-600">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>+18.4%</span>
-            <span className="text-[#a29cb2] font-normal">vs last week</span>
+          <div className="mt-3 text-[11px] text-[#726c85] dark:text-[#b5a9cd]">
+            Counted since the site started
           </div>
-          <div className="mt-2 text-[11px] text-[#726c85] dark:text-[#b5a9cd]">
-            1080p Full HD & MP3 audio peak traffic
-          </div>
-        </div>
+        </div>}
 
         {/* Card 2: Newsletter Subscribers */}
-        <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
+        {seesSubscribers && <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#726c85] dark:text-[#b5a9cd] uppercase tracking-wider">
               Subscribers
@@ -149,13 +142,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
               {totalSubscribers}
             </span>
             <span className="text-xs font-semibold text-[#6d46b8] bg-[#f1e9fb] px-2 py-0.5 rounded-full">
-              Active
+              On the list
             </span>
-          </div>
-          <div className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-emerald-600">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>+9 new</span>
-            <span className="text-[#a29cb2] font-normal">this month</span>
           </div>
           <button
             onClick={() => setCurrentRoute('subscribers')}
@@ -164,37 +152,31 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
             <span>Manage newsletter list</span>
             <ArrowUpRight className="w-3 h-3" />
           </button>
-        </div>
+        </div>}
 
-        {/* Card 3: Most Downloaded Video */}
-        <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
+        {/* Card 3: Latest Download */}
+        {seesStats && <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#726c85] dark:text-[#b5a9cd] uppercase tracking-wider">
-              Top Video Clip
+              Latest Download
             </span>
             <div className="w-10 h-10 rounded-xl bg-[#f1e9fb] flex items-center justify-center text-[#7c4fd1] group-hover:scale-105 transition-transform">
               <Film className="w-5 h-5" />
             </div>
           </div>
           <div className="font-heading text-sm font-bold text-[#2e2440] dark:text-white line-clamp-2 leading-tight">
-            {mostDownloaded.videoTitle}
+            {latestDownload ? latestDownload.videoTitle : 'No downloads yet'}
           </div>
-          <div className="flex items-center gap-2 mt-3 text-xs">
+          {latestDownload && <div className="flex items-center gap-2 mt-3 text-xs">
             <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#e6799f]/15 text-[#d9628c]">
-              {mostDownloaded.quality}
+              {latestDownload.quality}
             </span>
-            <span className="text-[#726c85] dark:text-[#b5a9cd] text-xs">{mostDownloaded.fileSize}</span>
-            <span className="text-emerald-600 text-xs font-semibold ml-auto">
-              1,420 DLs
-            </span>
-          </div>
-          <div className="mt-2 text-[11px] text-[#a29cb2]">
-            Viral Facebook Reel
-          </div>
-        </div>
+            <span className="text-[#726c85] dark:text-[#b5a9cd] text-xs">{latestDownload.fileSize}</span>
+          </div>}
+        </div>}
 
         {/* Card 4: Total Blog Posts */}
-        <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
+        {seesBlog && <div className="bg-white dark:bg-[#181224] rounded-[20px] p-5 sm:p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 relative overflow-hidden group hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-[#726c85] dark:text-[#b5a9cd] uppercase tracking-wider">
               Blog Articles
@@ -224,11 +206,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
             <span>Write or edit articles</span>
             <ArrowUpRight className="w-3 h-3" />
           </button>
-        </div>
+        </div>}
       </div>
 
       {/* DOWNLOADS OVER TIME CHART SECTION */}
-      <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 sm:p-7 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 mb-8">
+        {seesStats && <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 sm:p-7 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10 mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#f1e9fb]">
           <div>
             <div className="flex items-center gap-2">
@@ -335,12 +317,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* TWO COLUMN LOWER SECTION: RECENT DOWNLOADS & QUICK CONTROLS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         {/* Recent Downloads Table (2 Columns) */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
+        {seesStats && <div className="lg:col-span-2 bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
           <div className="flex items-center justify-between pb-4 border-b border-[#f1e9fb]">
             <div>
               <h3 className="font-heading text-lg font-bold text-[#2e2440] dark:text-white">
@@ -359,6 +341,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
             </button>
           </div>
 
+          {downloadStats.length === 0 && <p className="py-6 text-xs text-[#726c85] dark:text-[#b5a9cd]">No downloads recorded yet.</p>}
           <div className="divide-y divide-[#f6f0f4] overflow-x-auto">
             {downloadStats.slice(0, 5).map((stat) => (
               <div key={stat.id} className="py-3.5 flex items-center justify-between gap-4">
@@ -395,12 +378,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Quick Back-Office Action Cards (1 Column) */}
-        <div className="space-y-4">
+        <div className={seesStats ? 'space-y-4' : 'lg:col-span-3 grid gap-4 md:grid-cols-2 items-start'}>
           {/* Landing Content Editor Shortcut */}
-          <div className="bg-gradient-to-br from-[#4b2e83] to-[#6d46b8] text-white rounded-[22px] p-6 shadow-lg shadow-[#4b2e83]/15 relative overflow-hidden">
+        {editsSite && <div className="bg-gradient-to-br from-[#4b2e83] to-[#6d46b8] text-white rounded-[22px] p-6 shadow-lg shadow-[#4b2e83]/15 relative overflow-hidden">
             <div className="relative z-10">
               <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-white mb-3">
                 <FileEdit className="w-5 h-5" />
@@ -419,10 +402,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </div>}
 
           {/* Direct Contact Inquiries Inbox Card */}
-          <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
+        {can('messages.view') && <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-[#6d46b8] dark:text-[#c498f0] flex items-center justify-center">
@@ -452,10 +435,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
               <span>Open Support Inbox</span>
               <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
+          </div>}
 
           {/* Quick Newsletter Growth */}
-          <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
+          {seesSubscribers && <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
             <h4 className="font-heading font-bold text-base text-[#2e2440] dark:text-white mb-2">
               Newsletter Quick Action
             </h4>
@@ -476,7 +459,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onOpenMobi
                 Publish Guide
               </button>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

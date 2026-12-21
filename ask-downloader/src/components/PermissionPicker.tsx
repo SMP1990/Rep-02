@@ -8,7 +8,7 @@ const GROUPS: Record<string, [permission: string, meaning: string][]> = {
   Subscribers: [['subscribers.view', 'See the list'], ['subscribers.manage', 'Remove people']],
   Media: [['media.manage', 'Upload and delete images']],
   Pages: [['pages.edit', 'Write drafts of About, Contact and legal pages'], ['pages.publish', 'Publish these pages']],
-  Settings: [['settings.view', 'Look at settings, sounds and redirects (no changes)'], ['settings.edit', 'Change home page, tools and settings'], ['seo.edit', 'Not used at the moment']],
+  Settings: [['settings.view', 'Look at settings and sounds (no changes)'], ['settings.edit', 'Change home page, tools, redirects and settings'], ['seo.edit', 'Not used at the moment']],
   Backups: [['backup.create', 'Make a backup'], ['backup.restore', 'Restore a backup']],
   Analytics: [['analytics.view', 'See statistics']],
 };

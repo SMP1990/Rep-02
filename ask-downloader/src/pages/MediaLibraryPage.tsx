@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TopHeader } from '../components/TopHeader';
+import { useMyAccess } from '../hooks/useMyAccess';
 import { useAdmin } from '../context/AdminContext';
 import { usageKey, type MediaItem } from '../components/MediaItemCard';
 import { MediaList } from '../components/MediaList';
@@ -21,6 +22,10 @@ export const MediaLibraryPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ o
   const [saving, setSaving] = useState(false);
   const [showUploader, setShowUploader] = useState(false);
   const [filters, setFilters] = useState<MediaFilterState>(DEFAULT_FILTERS);
+
+  const can = useMyAccess();
+  /** ALT texts belong to live posts. */
+  const canEditAlt = can('blog.edit') && can('blog.publish');
 
   const load = () =>
     fetch('/api/admin/media', { credentials: 'same-origin' })
@@ -135,9 +140,9 @@ export const MediaLibraryPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ o
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search file name or post" aria-label="Search files"
               className="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl text-xs bg-[#f6f0f4] dark:bg-[#0e0a17] border border-[#eae3ee] dark:border-white/10 focus:outline-none" />
           </div>
-          <button onClick={autoFill} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#6d46b8] border border-[#6d46b8]/40 hover:bg-[#f1e9fb] dark:hover:bg-white/5 cursor-pointer">
+          {canEditAlt && <button onClick={autoFill} className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#6d46b8] border border-[#6d46b8]/40 hover:bg-[#f1e9fb] dark:hover:bg-white/5 cursor-pointer">
             <Wand2 className="w-4 h-4" /> Fill empty ALT from titles
-          </button>
+          </button>}
         </div>
       </div>
       </div>
@@ -147,7 +152,7 @@ export const MediaLibraryPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ o
       </p>
 
       <MediaList items={shown} sort={filters.sort} edits={edits} onDelete={remove}
-        onEdit={(k, v) => setEdits((e) => ({ ...e, [k]: v }))} />
+        onEdit={canEditAlt ? (k, v) => setEdits((e) => ({ ...e, [k]: v })) : undefined} />
 
       {/* Rendered on <body>: the page's fade-in animation would otherwise pin
           this "fixed" bar inside the page instead of the screen corner. */}
