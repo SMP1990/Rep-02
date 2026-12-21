@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TopHeader } from '../components/TopHeader';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
+import { ReadOnlyArea } from '../components/ReadOnlyArea';
 import { ArrowRight, Trash2, Plus, Search, CornerDownRight } from 'lucide-react';
 
 type Redirect = { from: string; to: string; createdAt: string; hits: number };
@@ -21,6 +23,7 @@ async function call(method: string, url: string, body?: unknown) {
 
 export const RedirectsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenMobileMenu }) => {
   const { showToast } = useAdmin();
+  const canEdit = useMyAccess()('settings.edit');
   const [list, setList] = useState<Redirect[]>([]);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -65,6 +68,7 @@ export const RedirectsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOp
         onOpenMobileMenu={onOpenMobileMenu}
       />
 
+      <ReadOnlyArea readOnly={!canEdit}>
       <form onSubmit={add} className={`${card} p-5 mb-6`}>
         <h2 className="text-sm font-bold mb-1">Add a redirect</h2>
         <p className="text-xs text-[#726c85] dark:text-[#b5a9cd] mb-4">
@@ -82,6 +86,7 @@ export const RedirectsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOp
           </button>
         </div>
       </form>
+      </ReadOnlyArea>
 
       <div className={card}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-[#eae3ee] dark:border-white/10">
@@ -110,13 +115,13 @@ export const RedirectsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOp
                   <p className="font-bold">{r.hits || 0} hits</p>
                   <p>{r.createdAt.slice(0, 10)}</p>
                 </div>
-                <button
+                {canEdit && <button
                   onClick={() => remove(r)}
                   title="Delete redirect"
                   className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </button>}
               </li>
             ))}
           </ul>

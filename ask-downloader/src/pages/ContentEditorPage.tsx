@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
 import { TopHeader } from '../components/TopHeader';
 import { normalizeLegalPages } from '../components/LegalPagesEditor';
 import { PagesWorkspace } from '../components/pagesEditor/PagesWorkspace';
 import { INITIAL_LANDING_CONTENT } from '../data/mockAdminData';
-import { pagesDirtyKeys } from '../components/pagesEditor/pageList';
+import { pagesDirtyKeys, type PageKey } from '../components/pagesEditor/pageList';
+import { usePageDrafts } from '../components/pagesEditor/usePageDrafts';
 import { useUnsavedGuard } from '../utils/unsavedGuard';
 import { PageTranslationsEditor } from '../components/PageTranslationsEditor';
 import { FeatureItem, FaqItem } from '../types/admin';
@@ -35,32 +37,78 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
     resetLandingContent,
     sitePages,
     updateSitePages,
-    siteSettings
+    applyLivePage,
+    siteSettings,
+    showToast
   } = useAdmin();
 
-  const [activeTab, setActiveTab] = useState<'hero' | 'features' | 'faqs' | 'pages' | 'translations'>('hero');
+  const can = useMyAccess();
+  const canEditSite = can('settings.edit');
+  const canEditPages = can('pages.edit');
+  const canPublishPages = can('pages.publish');
+
+  const [chosenTab, setActiveTab] = useState<'hero' | 'features' | 'faqs' | 'pages' | 'translations'>('hero');
+  // Every tab except Pages needs the settings right.
+  const activeTab = canEditSite ? chosenTab : 'pages';
 
   // Hero form local state
   const [heroForm, setHeroForm] = useState(landingContent.hero);
-  const [pagesForm, setPagesForm] = useState<any>(sitePages);
+
+  // What the Pages form starts from: a page's draft when it has one, else the live text.
+  const pageDrafts = usePageDrafts();
+  const { drafts } = pageDrafts;
+  const savedPages = React.useMemo(() => {
+    const merged = { ...sitePages };
+    for (const key of Object.keys(drafts) as PageKey[]) merged[key] = drafts[key]!.content;
+    return merged;
+  }, [sitePages, drafts]);
+  const [pagesForm, setPagesForm] = useState<any>(savedPages);
 
   // Pages with unsaved changes: drives the save bar, the dots in the page
   // list and on the Pages tab, and the "leave without saving?" warning.
-  const pagesDirty = React.useMemo(() => pagesDirtyKeys(pagesForm, sitePages, normalizeLegalPages), [pagesForm, sitePages]);
+  const pagesDirty = React.useMemo(() => pagesDirtyKeys(pagesForm, savedPages, normalizeLegalPages), [pagesForm, savedPages]);
   useUnsavedGuard(pagesDirty.length > 0, 'You have unsaved changes in Pages. Leave without saving?');
-  const savePages = React.useCallback(() => {
+
+  /** Only the pages changed here, so another page's waiting draft never goes along. */
+  const changedPages = () => {
     const next = normalizeLegalPages(pagesForm);
-    setPagesForm(next);
-    updateSitePages(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagesForm]);
+    return Object.fromEntries(pagesDirty.map((key) => [key, next[key]]));
+  };
+  const savePagesLive = async () => {
+    if (!(await updateSitePages({ ...sitePages, ...changedPages() }, pagesDirty))) return;
+    pagesTouched.current = false;
+    await pageDrafts.reload();
+  };
+  const savePagesDraft = async () => {
+    const result = await pageDrafts.save(changedPages());
+    if (result.ok === false) return showToast(result.message, 'error');
+    pagesTouched.current = false;
+    await pageDrafts.reload();
+    showToast('Draft saved. The live page has not changed.', 'success');
+  };
+  const publishDraft = async (key: PageKey) => {
+    const content = drafts[key]!.content;
+    const result = await pageDrafts.publish(key);
+    if (result.ok === true) {
+      applyLivePage(key, content);
+      showToast('Page published!', 'success');
+    } else showToast(`${result.message} If the draft was changed meanwhile, read it again before publishing.`, 'error');
+    await pageDrafts.reload();
+  };
+  const deleteDraft = async (key: PageKey) => {
+    const result = await pageDrafts.remove(key);
+    if (result.ok === false) return showToast(result.message, 'error');
+    setPagesForm((form: any) => ({ ...form, [key]: sitePages[key] }));
+    await pageDrafts.reload();
+    showToast('Draft deleted.', 'info');
+  };
 
   // The site config arrives from the server a moment after the page
   // mounts; without this the editor would keep showing the defaults.
   const pagesTouched = React.useRef(false);
   React.useEffect(() => {
-    if (!pagesTouched.current) setPagesForm(sitePages);
-  }, [sitePages]);
+    if (!pagesTouched.current) setPagesForm(savedPages);
+  }, [savedPages]);
 
   // Features local state
   const [featuresList, setFeaturesList] = useState<FeatureItem[]>(landingContent.features);
@@ -184,6 +232,7 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
       {/* TABS NAVIGATION & ACTIONS BAR */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white dark:bg-[#181224] rounded-2xl shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/15">
+          {canEditSite && <>
           <button
             onClick={() => setActiveTab('hero')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
@@ -220,6 +269,7 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
             <span>FAQs ({faqsList.length})</span>
           </button>
 
+          </>}
           <button
             onClick={() => setActiveTab('pages')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
@@ -233,7 +283,7 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
             {pagesDirty.length > 0 && <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved changes" aria-label="Unsaved changes" />}
           </button>
 
-          <button
+          {canEditSite && <button
             onClick={() => setActiveTab('translations')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'translations'
@@ -243,7 +293,7 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
           >
             <Languages className="w-4 h-4" />
             <span>Translations</span>
-          </button>
+          </button>}
 
         </div>
 
@@ -269,8 +319,12 @@ export const ContentEditorPage: React.FC<ContentEditorPageProps> = ({ onOpenMobi
           pagesForm={pagesForm}
           dirtyKeys={pagesDirty}
           onChange={(next) => { pagesTouched.current = true; setPagesForm(next); }}
-          onSave={savePages}
-          onDiscard={() => { pagesTouched.current = false; setPagesForm(sitePages); }}
+          onSave={canEditPages && canPublishPages ? savePagesLive : undefined}
+          onSaveDraft={canEditPages ? savePagesDraft : undefined}
+          drafts={drafts}
+          onPublishDraft={canPublishPages ? publishDraft : undefined}
+          onDeleteDraft={deleteDraft}
+          onDiscard={() => { pagesTouched.current = false; setPagesForm(savedPages); }}
         />
       )}
 

@@ -20,6 +20,8 @@ import { extractViaYtdlp, getYtdlp, ytdlpStatus, handleYtdlpStream, ytdlpFile } 
 import { testConnection } from './server/db.ts';
 import * as store from './server/store.ts';
 import * as users from './server/adminUsers.ts';
+import { registerPageDraftRoutes, dropReplacedDrafts } from './server/pageDrafts.ts';
+import { missingForCreate, missingForUpdate } from './server/blogAccess.ts';
 import { sendMail, mailStatus, isDisposableEmail } from './server/mailer.ts';
 import { touchVisitor, recordVisitorDownload, visitorReport } from './server/visitors.ts';
 import { saveImage, deleteImage, uploadsDir, imageProcessingAvailable } from './server/uploads.ts';
@@ -401,6 +403,11 @@ function currentUser(req: Request): users.AdminUser | null {
   return user && user.active ? user : null;
 }
 
+const forbidden = (res: Response, permission: users.Permission) => res.status(403).json({
+  error: 'FORBIDDEN',
+  message: `Your account does not have the "${permission}" permission.`,
+});
+
 /**
  * Guard for a route. Checks on the SERVER, so hiding a button in the
  * dashboard is never the only thing standing between a staff account and
@@ -410,12 +417,7 @@ function requirePermission(permission: users.Permission) {
   return (req: Request, res: Response, next: Function): any => {
     const user = currentUser(req);
     if (!user) return res.status(401).json({ error: 'UNAUTHORIZED' });
-    if (!users.hasPermission(user, permission)) {
-      return res.status(403).json({
-        error: 'FORBIDDEN',
-        message: `Your account does not have the "${permission}" permission.`,
-      });
-    }
+    if (!users.hasPermission(user, permission)) return forbidden(res, permission);
     return next();
   };
 }
@@ -442,7 +444,7 @@ function hasValidAdminSession(req: Request): boolean {
 // without saving anywhere real would be dishonest. This stays disabled
 // until the real database is connected, at which point it will hash
 // and store the new password properly (bcrypt) instead of this stub.
-app.post('/api/admin/change-password', (req: Request, res: Response): any => {
+app.post('/api/admin/change-password', requireMaster, (req: Request, res: Response): any => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ success: false, message: 'Please log in again.' });
 
   const account = getAdminAccount();
@@ -1474,7 +1476,7 @@ app.post('/api/admin/users', requireMaster, (req: Request, res: Response): any =
   const list = users.allUsers();
   list.push({
     id: `user_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
-    email, name, salt, hash, role, permissions, active: true, createdAt: now, updatedAt: now,
+    email, name, salt, hash, role, permissions, active: true, accessVersion: users.ACCESS_VERSION, createdAt: now, updatedAt: now,
   });
   users.saveUsers(list);
   console.log(`[users] added admin ${email} (${role}) with ${permissions.length} permission(s)`);
@@ -1609,7 +1611,8 @@ app.get('/api/admin/profile', (req: Request, res: Response): any => {
   return res.json({ profile: store.read<any>('adminProfile', null) });
 });
 
-app.put('/api/admin/profile', (req: Request, res: Response): any => {
+/** One profile for the whole dashboard, so changing it is a site setting. */
+app.put('/api/admin/profile', requirePermission('settings.edit'), (req: Request, res: Response): any => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
   const p = req.body?.profile || {};
   store.write('adminProfile', {
@@ -1800,13 +1803,23 @@ app.put('/api/admin/site-settings', requirePermission('settings.edit'), (req: Re
 });
 
 /** About Us and Contact page content, edited from the dashboard. */
-app.put('/api/admin/site-pages', requirePermission('settings.edit'), (req: Request, res: Response): any => {
-  if (!req.body?.sitePages) return res.status(400).json({ success: false });
-  store.write('sitePages', req.body.sitePages);
+const livePages = () => store.read<any>('sitePages', INITIAL_SITE_PAGES);
+const saveLivePages = (pages: any) => {
+  store.write('sitePages', pages);
   // Translate any new text into every site language, in the background.
   void syncPageTranslations();
+};
+
+/** Saves straight to the live site, so it needs both rights. */
+app.put('/api/admin/site-pages', requirePermission('pages.edit'), requirePermission('pages.publish'), (req: Request, res: Response): any => {
+  if (!req.body?.sitePages) return res.status(400).json({ success: false });
+  const before = livePages();
+  saveLivePages(req.body.sitePages);
+  dropReplacedDrafts(before, req.body.sitePages, Array.isArray(req.body.keys) ? req.body.keys : []);
   return res.json({ success: true });
 });
+
+registerPageDraftRoutes(app, { currentUser, can: users.hasPermission, forbidden, livePages, saveLive: saveLivePages });
 
 /** Content Editor -> Translations: the page text and its translations. */
 app.get('/api/admin/page-translations', requirePermission('settings.edit'), (_req: Request, res: Response): any => {
@@ -2008,11 +2021,13 @@ app.delete('/api/admin/subscribers/:id', requirePermission('subscribers.manage')
  * ---------------------------------------------------------------- */
 const NOTIF_READ = 'notificationsRead';
 
-function buildNotifications() {
+/** Each kind of notification needs the right to see what it is about. */
+function buildNotifications(user: users.AdminUser | null) {
+  const can = (p: users.Permission) => users.hasPermission(user, p);
   const readIds: string[] = store.read<string[]>(NOTIF_READ, []);
   const items: any[] = [];
 
-  for (const m of store.read<StoredMessage[]>(MESSAGES, []).slice(0, 40)) {
+  if (can('messages.view')) for (const m of store.read<StoredMessage[]>(MESSAGES, []).slice(0, 40)) {
     items.push({
       id: `msg:${m.id}`,
       type: 'info',
@@ -2023,7 +2038,7 @@ function buildNotifications() {
     });
   }
 
-  for (const cm of store.read<any[]>(COMMENTS, []).filter((x) => x.status === 'pending').slice(0, 40)) {
+  if (can('comments.view')) for (const cm of store.read<any[]>(COMMENTS, []).filter((x) => x.status === 'pending').slice(0, 40)) {
     items.push({
       id: `cmt:${cm.id}`,
       type: 'comment',
@@ -2034,7 +2049,7 @@ function buildNotifications() {
     });
   }
 
-  for (const s of store.read<any[]>(SUBS, []).slice(0, 20)) {
+  if (can('subscribers.view')) for (const s of store.read<any[]>(SUBS, []).slice(0, 20)) {
     items.push({
       id: `sub:${s.id}`,
       type: 'success',
@@ -2056,18 +2071,18 @@ function buildNotifications() {
 
 app.get('/api/admin/notifications', (req: Request, res: Response): any => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
-  return res.json(buildNotifications());
+  return res.json(buildNotifications(currentUser(req)));
 });
 
 app.post('/api/admin/notifications/read', (req: Request, res: Response): any => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
   const current = store.read<string[]>(NOTIF_READ, []);
   const ids: string[] = req.body?.all
-    ? buildNotifications().notifications.map((n) => n.id)
+    ? buildNotifications(currentUser(req)).notifications.map((n) => n.id)
     : Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
   // Keep the list bounded; ids of items that scrolled out simply expire.
   store.write(NOTIF_READ, [...new Set([...current, ...ids])].slice(-500));
-  return res.json(buildNotifications());
+  return res.json(buildNotifications(currentUser(req)));
 });
 
 /** Anonymous visitor analytics (admin only). */
@@ -2264,19 +2279,30 @@ app.post('/api/admin/blog', requirePermission('blog.create'), (req: Request, res
   if (post.language !== undefined && !isBlogLanguage(post.language)) {
     return res.status(400).json({ success: false, error: 'Unsupported blog language.' });
   }
+  // Anything that is not clearly "published" is a draft.
+  post.status = post.status === 'published' ? 'published' : 'draft';
+  const user = currentUser(req);
+  const missing = missingForCreate((p) => users.hasPermission(user, p), post, allPosts().find((p) => p.id === post.id));
+  if (missing) return forbidden(res, missing);
   const saved = { ...post, language: normalizeBlogLanguage(post.language), slug: cleanSlug(post.slug || '') };
   if (!saved.slug) return res.status(400).json({ success: false, error: 'A valid English URL slug is required.' });
-  if (saved.slug) clearRedirectFrom(`/blog/${saved.slug}`);
+  // Only a live post takes its address back from an old redirect.
+  if (saved.status === 'published') clearRedirectFrom(`/blog/${saved.slug}`);
   store.write(POSTS, [saved, ...allPosts().filter((p) => p.id !== saved.id)]);
   return res.json({ success: true });
 });
 
-app.patch('/api/admin/blog/:id', requirePermission('blog.edit'), (req: Request, res: Response): any => {
-  if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
+app.patch('/api/admin/blog/:id', (req: Request, res: Response): any => {
+  const user = currentUser(req);
+  if (!user) return res.status(401).json({ error: 'UNAUTHORIZED' });
+  if (!users.hasPermission(user, 'blog.edit') && !users.hasPermission(user, 'blog.publish')) return forbidden(res, 'blog.edit');
   const posts = allPosts();
   const idx = posts.findIndex((p) => p.id === req.params.id);
   if (idx === -1) return res.status(404).json({ success: false, error: 'Post not found.' });
-  const updates = req.body?.updates || {};
+  const { id: _id, ...updates } = req.body?.updates || {}; // a post keeps its id
+  if (updates.status !== undefined && updates.status !== 'published') updates.status = 'draft';
+  const missing = missingForUpdate((p) => users.hasPermission(user, p), posts[idx], updates);
+  if (missing) return forbidden(res, missing);
   if (updates.language !== undefined && !isBlogLanguage(updates.language)) {
     return res.status(400).json({ success: false, error: 'Unsupported blog language.' });
   }
@@ -2291,6 +2317,7 @@ app.patch('/api/admin/blog/:id', requirePermission('blog.edit'), (req: Request, 
   }
   posts[idx] = { ...posts[idx], ...updates };
   posts[idx].language = normalizeBlogLanguage(posts[idx].language);
+  if (prev.status !== 'published' && posts[idx].status === 'published') clearRedirectFrom(`/blog/${posts[idx].slug}`);
   store.write(POSTS, posts);
   return res.json({ success: true, post: posts[idx] });
 });
@@ -2308,7 +2335,7 @@ app.delete('/api/admin/blog/:id', requirePermission('blog.delete'), (req: Reques
 });
 
 /** Categories are saved as one list — the dashboard already validates them. */
-app.put('/api/admin/blog-categories', requirePermission('blog.edit'), (req: Request, res: Response): any => {
+app.put('/api/admin/blog-categories', requirePermission('blog.edit'), requirePermission('blog.publish'), (req: Request, res: Response): any => {
   if (!hasValidAdminSession(req)) return res.status(401).json({ error: 'UNAUTHORIZED' });
   if (!Array.isArray(req.body?.categories)) return res.status(400).json({ success: false });
   store.write(CATEGORIES, req.body.categories);
@@ -2319,14 +2346,14 @@ app.put('/api/admin/blog-categories', requirePermission('blog.edit'), (req: Requ
 /** Media Library: every image, grouped by month on the page, with its ALT text. */
 app.get('/api/admin/media', requirePermission('media.manage'), (_req: Request, res: Response): any => {
   const siteJson = JSON.stringify(
-    ['siteSettings', 'landingContent', 'sitePages', 'adminProfile', 'adminUsers', 'toolsContent'].map((k) => store.read<any>(k, null))
+    ['siteSettings', 'landingContent', 'sitePages', 'sitePagesDraft', 'adminProfile', 'adminUsers', 'toolsContent'].map((k) => store.read<any>(k, null))
   );
   return res.json({ items: buildMediaList(uploadsDir(), allPosts(), siteJson, readMediaFiles()) });
 });
 
 /** Bulk ALT save: [{ url, postId, kind: 'cover'|'inline', alt }]. Not a content
  *  change, so "Last updated" is left alone. */
-app.put('/api/admin/media/alt', requirePermission('blog.edit'), (req: Request, res: Response): any => {
+app.put('/api/admin/media/alt', requirePermission('blog.edit'), requirePermission('blog.publish'), (req: Request, res: Response): any => {
   const changes = Array.isArray(req.body?.changes) ? req.body.changes.slice(0, 500) : [];
   if (!changes.length) return res.status(400).json({ success: false, error: 'Nothing to save.' });
   const posts = allPosts();
@@ -2659,7 +2686,9 @@ function getRouteMeta(pathname: string, isAdmin = false): RouteMeta {
     // used to get a 200 and the first post's content, which search engines
     // see as endless duplicates of one article. Drafts are private: they
     // exist only for a signed-in admin previewing them.
-    const post = allPosts().find((p) => p.slug === segment);
+    // The live post wins if a draft happens to use the same address.
+    const sameSlug = allPosts().filter((p) => p.slug === segment);
+    const post = sameSlug.find((p) => p.status === 'published') || sameSlug[0];
     const visible = post && (post.status === 'published' || isAdmin);
     if (visible) {
       const brand = (v: unknown) => String(v || '').split('{brand}').join(SEO_SITE_NAME);

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, RotateCcw } from 'lucide-react';
 import { PAGE_LIST, isCustomPage, defaultPage, type PageKey } from './pageList';
 import { SaveBar } from './SaveBar';
+import { DraftNotice } from './DraftNotice';
+import type { PageDrafts } from './usePageDrafts';
 import { AboutPageEditor } from './AboutPageEditor';
 import { ContactPageEditor } from './ContactPageEditor';
 import { LegalPageEditor } from '../LegalPagesEditor';
@@ -11,7 +13,13 @@ interface Props {
   /** Pages with unsaved changes (worked out by the Content Editor). */
   dirtyKeys: PageKey[];
   onChange: (next: any) => void;
-  onSave: () => void;
+  /** Saves to the live site (needs both the edit and publish right). */
+  onSave?: () => void;
+  /** Left out when the account may not edit pages: the form is then read-only. */
+  onSaveDraft?: () => void;
+  drafts: PageDrafts;
+  onPublishDraft?: (key: PageKey) => void;
+  onDeleteDraft: (key: PageKey) => void;
   /** Puts every page back to what is saved. */
   onDiscard: () => void;
 }
@@ -20,22 +28,25 @@ interface Props {
  * Content Editor -> Pages: the pages on the left, the chosen page's editor
  * on the right, so only one page is on screen at a time.
  */
-export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange, onSave, onDiscard }) => {
+export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange, onSave, onSaveDraft, drafts, onPublishDraft, onDeleteDraft, onDiscard }) => {
   const [active, setActive] = useState<PageKey>('about');
   const page = PAGE_LIST.find((p) => p.key === active)!;
   const dirty = dirtyKeys.length > 0;
+  const draft = drafts[active];
+  const readOnly = !onSaveDraft;
 
   // Ctrl+S / Cmd+S saves (and never opens the browser's "Save page" dialog here).
+  const saveNow = onSave || onSaveDraft;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (dirty) onSave();
+        if (dirty) saveNow?.();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dirty, onSave]);
+  }, [dirty, saveNow]);
 
   // Only this page goes back to its built-in text — and only in the form:
   // nothing is saved until Save, so Discard can still undo it.
@@ -45,6 +56,13 @@ export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange
     }
   };
   const activeIsCustom = isCustomPage(active, pagesForm);
+
+  const publishDraft = () => {
+    if (window.confirm(`Put this draft of "${page.name}" live for every visitor?`)) onPublishDraft?.(active);
+  };
+  const deleteDraft = () => {
+    if (window.confirm(`Delete the draft of "${page.name}"? The live page stays as it is. This cannot be undone.`)) onDeleteDraft(active);
+  };
 
   const discard = () => {
     if (window.confirm(`Discard unsaved changes to ${dirtyKeys.length} page${dirtyKeys.length > 1 ? 's' : ''}? This cannot be undone.`)) onDiscard();
@@ -77,6 +95,7 @@ export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange
                       <span className="md:truncate">{name}</span>
                       {dirtyKeys.includes(key) && <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Unsaved changes" aria-label="Unsaved changes" />}
                     </span>
+                    {drafts[key] && <span className="block text-[10px] font-bold text-amber-700 dark:text-amber-400">Draft waiting</span>}
                     <span className="hidden md:block text-[10px] font-mono text-[#a29cb2] truncate">{path}</span>
                   </span>
                   <span className={`hidden md:inline text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-md shrink-0 ${
@@ -105,14 +124,19 @@ export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange
               {page.path} <ExternalLink className="w-3 h-3" />
             </a>
           </div>
-          <button type="button" onClick={resetPage} disabled={!activeIsCustom}
+          <button type="button" onClick={resetPage} disabled={!activeIsCustom || readOnly}
             title={activeIsCustom ? `Put ${page.name} back to its built-in text` : 'This page already shows its built-in text'}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg border border-[#eae3ee] dark:border-[#2e1d4d] text-[#726c85] dark:text-[#b5a9cd] hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#726c85]">
             <RotateCcw className="w-3.5 h-3.5" /> Reset to default
           </button>
         </header>
 
-        <div className="p-5">
+        {draft && (
+          <DraftNotice draft={draft} pageName={page.name} dirty={dirtyKeys.includes(active)}
+            onPublish={onPublishDraft && publishDraft} onDelete={deleteDraft} />
+        )}
+
+        <fieldset disabled={readOnly} className="p-5 min-w-0">
           {active === 'about' && (
             <AboutPageEditor value={pagesForm.about} onChange={(about) => onChange({ ...pagesForm, about })} />
           )}
@@ -122,11 +146,11 @@ export const PagesWorkspace: React.FC<Props> = ({ pagesForm, dirtyKeys, onChange
           {(active === 'privacy' || active === 'terms' || active === 'legal') && (
             <LegalPageEditor key={active} pageKey={active} pagesForm={pagesForm} onChange={onChange} />
           )}
-        </div>
+        </fieldset>
 
       </section>
     </div>
-    <SaveBar dirtyNames={PAGE_LIST.filter((p) => dirtyKeys.includes(p.key)).map((p) => p.name)} onSave={onSave} onDiscard={discard} />
+    <SaveBar dirtyNames={PAGE_LIST.filter((p) => dirtyKeys.includes(p.key)).map((p) => p.name)} onSave={onSave} onSaveDraft={onSaveDraft} onDiscard={discard} />
     </>
   );
 };

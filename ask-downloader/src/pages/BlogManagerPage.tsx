@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
 import { TopHeader } from '../components/TopHeader';
 import { BlogActionFAB } from '../components/BlogActionFAB';
 import { BlogSeoConfigSection } from '../components/BlogSeoConfigSection';
@@ -197,6 +198,11 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
 
   const approvedCount = blogComments.filter(c => c.status === 'approved').length;
 
+  const can = useMyAccess();
+  const canPublish = can('blog.publish');
+  /** Without the publish right a live post is closed: an edit would go live at once. */
+  const canEditPost = (post: BlogPost) => can('blog.edit') && (canPublish || post.status !== 'published');
+
   const handleOpenCreate = (initialStatus: 'published' | 'draft' = 'published') => {
     setEditingPostId(null);
     setFormTitle('');
@@ -208,7 +214,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
     setFormCoverImageAlt('');
     // Starts empty: sample text left in by mistake used to get published.
     setFormContent('');
-    setFormStatus(initialStatus);
+    setFormStatus(canPublish ? initialStatus : 'draft');
     setFormAuthorName(adminUser?.name || 'Admin');
     setFormAuthorAvatar(adminUser?.avatar || '');
     setFormAuthorRole('Content Editor');
@@ -343,7 +349,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
       coverImage: formCoverImage,
       coverImageAlt: formCoverImageAlt.trim(),
       content: formContent,
-      status: formStatus,
+      status: canPublish ? formStatus : 'draft',
       authorName: formAuthorName,
       authorAvatar: formAuthorAvatar || undefined,
       authorRole: formAuthorRole,
@@ -649,7 +655,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
 
                       <div className="flex items-center gap-1">
                         {/* Toggle published status */}
-                        <button
+                        {canPublish && <button
                           onClick={() => togglePostStatus(post.id)}
                           title={post.status === 'published' ? 'Unpublish to draft' : 'Publish now'}
                           className="p-1.5 text-[#726c85] dark:text-[#b5a9cd] hover:text-[#6d46b8] rounded-lg transition-colors cursor-pointer"
@@ -659,19 +665,19 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
                           ) : (
                             <ToggleLeft className="w-4 h-4 text-amber-500" />
                           )}
-                        </button>
+                        </button>}
 
                         {/* Edit post */}
-                        <button
+                        {canEditPost(post) && <button
                           onClick={() => handleOpenEdit(post)}
                           title="Edit Article"
                           className="p-1.5 text-[#726c85] dark:text-[#b5a9cd] hover:text-[#6d46b8] rounded-lg transition-colors cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
-                        </button>
+                        </button>}
 
                         {/* Delete post */}
-                        <button
+                        {can('blog.delete') && <button
                           onClick={() => {
                             if (window.confirm(`Are you sure you want to delete "${post.title}"?`)) {
                               deleteBlogPost(post.id);
@@ -681,7 +687,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
                           className="p-1.5 text-[#726c85] dark:text-[#b5a9cd] hover:text-red-500 rounded-lg transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </button>}
 
                         {/* View in public post view */}
                         <button
@@ -1420,7 +1426,9 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
                     Publication Status
                   </span>
                   <p className="text-xs text-[#726c85] dark:text-[#b5a9cd] mt-0.5">
-                    {formStatus === 'published'
+                    {!canPublish
+                      ? 'Saved as draft. Someone with the publish permission puts it live.'
+                      : formStatus === 'published'
                       ? 'Will appear immediately on public blog directory and RSS.'
                       : 'Saved as draft. Only visible within this admin dashboard.'}
                   </p>
@@ -1438,7 +1446,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
                   >
                     Draft
                   </button>
-                  <button
+                  {canPublish && <button
                     type="button"
                     onClick={() => setFormStatus('published')}
                     className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
@@ -1448,7 +1456,7 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
                     }`}
                   >
                     Published
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -1530,9 +1538,9 @@ export const BlogManagerPage: React.FC<BlogManagerPageProps> = ({ onOpenMobileMe
       )}
 
       {/* Floating Action Button (FAB) for quick New Post / Draft creation */}
-      {!isEditorOpen && activeTab === 'articles' && (
+      {!isEditorOpen && activeTab === 'articles' && can('blog.create') && (
         <BlogActionFAB
-          onNewPost={() => handleOpenCreate('published')}
+          onNewPost={canPublish ? () => handleOpenCreate('published') : undefined}
           onNewDraft={() => handleOpenCreate('draft')}
         />
       )}

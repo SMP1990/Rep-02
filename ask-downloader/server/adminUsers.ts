@@ -13,11 +13,12 @@ import * as crypto from 'crypto';
 import * as store from './store.ts';
 
 export const PERMISSIONS = [
-  'blog.view', 'blog.create', 'blog.edit', 'blog.delete',
+  'blog.view', 'blog.create', 'blog.edit', 'blog.publish', 'blog.delete',
   'comments.view', 'comments.approve', 'comments.delete',
   'messages.view', 'messages.manage',
   'subscribers.view', 'subscribers.manage',
   'media.manage',
+  'pages.edit', 'pages.publish',
   'settings.view', 'settings.edit',
   'seo.edit',
   'backup.create', 'backup.restore',
@@ -27,10 +28,12 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-/** Ready-made sets so the Master Admin doesn't have to tick 19 boxes. */
+/** Ready-made sets so the Master Admin doesn't have to tick every box. */
 export const ROLE_PRESETS: Record<string, Permission[]> = {
   master: [...PERMISSIONS],
-  editor: ['blog.view', 'blog.create', 'blog.edit', 'comments.view', 'comments.approve', 'media.manage', 'analytics.view'],
+  /** Prepares drafts; someone with `blog.publish` / `pages.publish` puts them live. */
+  writer: ['blog.view', 'blog.create', 'blog.edit', 'pages.edit', 'media.manage', 'settings.view'],
+  editor: ['blog.view', 'blog.create', 'blog.edit', 'blog.publish', 'comments.view', 'comments.approve', 'media.manage', 'analytics.view'],
   moderator: ['comments.view', 'comments.approve', 'comments.delete', 'messages.view', 'messages.manage'],
   analyst: ['analytics.view', 'subscribers.view', 'blog.view'],
   custom: [],
@@ -45,6 +48,8 @@ export type AdminUser = {
   role: string;
   permissions: Permission[];
   active: boolean;
+  /** Which version of the permission list this account was saved with. */
+  accessVersion?: number;
   createdAt: string;
   updatedAt: string;
 };
@@ -65,10 +70,34 @@ export function verifyPassword(password: string, user: { salt: string; hash: str
   }
 }
 
+/** 2 = publishing became its own permission (`blog.publish`) and the website
+ * pages moved out of `settings.edit` (`pages.edit`, `pages.publish`). */
+export const ACCESS_VERSION = 2;
+
+/** Accounts from before that could publish whatever they wrote; they keep that
+ * right until the Master Admin takes it away. Runs once per account. */
+function upgradeAccess(users: AdminUser[]): boolean {
+  let changed = false;
+  for (const u of users) {
+    if ((u.accessVersion || 1) >= ACCESS_VERSION) continue;
+    const had = (p: Permission) => !!u.permissions?.includes(p);
+    const gained: Permission[] = [];
+    if (had('blog.create') || had('blog.edit')) gained.push('blog.publish');
+    if (had('settings.edit')) gained.push('pages.edit', 'pages.publish');
+    u.permissions = [...new Set([...(u.permissions || []), ...gained])];
+    u.accessVersion = ACCESS_VERSION;
+    changed = true;
+  }
+  return changed;
+}
+
 /** Reads the users, migrating the old single-account format on first run. */
 export function allUsers(): AdminUser[] {
   const users = store.read<AdminUser[]>(USERS, []);
-  if (users.length) return users;
+  if (users.length) {
+    if (upgradeAccess(users)) store.write(USERS, users);
+    return users;
+  }
 
   // Migration: the previous single account, or the environment variables.
   const legacy = store.read<any>('adminAccount', null);

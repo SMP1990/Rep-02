@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Sparkles, FileText } from 'lucide-react';
 
 interface BlogActionFABProps {
-  onNewPost: () => void;
+  /** Left out for people who may only write drafts. */
+  onNewPost?: () => void;
   onNewDraft: () => void;
 }
 
@@ -51,7 +52,7 @@ export const BlogActionFAB: React.FC<BlogActionFABProps> = ({ onNewPost, onNewDr
           {isOpen && (
             <>
               {/* Option 1: New Post (Published) */}
-              <motion.div
+              {onNewPost && <motion.div
                 key="fab-new-post"
                 initial={{ opacity: 0, y: 16, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -74,7 +75,7 @@ export const BlogActionFAB: React.FC<BlogActionFABProps> = ({ onNewPost, onNewDr
                 >
                   <Sparkles className="w-5 h-5 text-amber-200" />
                 </button>
-              </motion.div>
+              </motion.div>}
 
               {/* Option 2: Draft */}
               <motion.div

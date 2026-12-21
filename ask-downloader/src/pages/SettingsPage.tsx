@@ -1,6 +1,8 @@
 import { LEGAL_TEXT_DATE } from '../config/legal.ts';
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
+import { ReadOnlyArea } from '../components/ReadOnlyArea';
 import { initialsAvatar } from '../utils/imageUpload.ts';
 import { MediaPicker } from '../components/MediaPicker';
 import { TopHeader } from '../components/TopHeader';
@@ -23,6 +25,9 @@ interface SettingsPageProps {
 }
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) => {
+  const can = useMyAccess();
+  const canEdit = can('settings.edit');
+  const canView = canEdit || can('settings.view');
   const [restoring, setRestoring] = useState(false);
   // Every image here comes from the Media Library (WordPress-style): the
   // picker shows what is already there and uploads new files into it.
@@ -125,6 +130,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
           <ThemeToggle variant="cards" id="settings-theme-cards" />
         </div>
 
+        {!canView && <p className="text-sm text-[#726c85] dark:text-[#b5a9cd]">Your account cannot see the site settings. Ask the Master Admin.</p>}
+        {canView && <ReadOnlyArea readOnly={!canEdit} className="space-y-8">
         {/* CARD 1: ADMIN PROFILE */}
         <div className="bg-white dark:bg-[#181224] rounded-[22px] p-6 sm:p-8 shadow-[0_10px_30px_rgba(140,80,120,0.08)] border border-[#e6799f]/10">
           <div className="flex items-center gap-3 pb-5 border-b border-[#f1e9fb] mb-6">
@@ -653,9 +660,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
           </form>
         </div>
 
+        </ReadOnlyArea>}
+
         {/* Backup & Restore — everything on this site in one file, so the
             site can be moved to another host or account without loss. */}
-        <div className="bg-white dark:bg-[#181224] rounded-2xl border border-[#eae3ee] dark:border-[#2e1d4d] p-6 shadow-xs mt-6">
+        {(can('backup.create') || can('backup.restore')) && <div className="bg-white dark:bg-[#181224] rounded-2xl border border-[#eae3ee] dark:border-[#2e1d4d] p-6 shadow-xs mt-6">
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-1">Backup &amp; Restore</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Download everything on this site — messages, blog posts, comments, subscribers, settings, download totals
@@ -664,15 +673,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
           </p>
 
           <div className="flex flex-wrap gap-3">
-            <a
+            {can('backup.create') && <a
               href="/api/admin/backup"
               className="px-5 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-[#6d46b8] to-[#e6799f] rounded-xl shadow-md cursor-pointer inline-flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
               <span>Download Backup</span>
-            </a>
+            </a>}
 
-            <label className="px-5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#241a38] border border-[#eae3ee] dark:border-[#2e1d4d] rounded-xl cursor-pointer inline-flex items-center gap-2 hover:border-[#6d46b8]">
+            {can('backup.restore') && <label className="px-5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#241a38] border border-[#eae3ee] dark:border-[#2e1d4d] rounded-xl cursor-pointer inline-flex items-center gap-2 hover:border-[#6d46b8]">
               <span>{restoring ? 'Restoring…' : 'Restore From Backup'}</span>
               <input
                 type="file"
@@ -710,9 +719,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onOpenMobileMenu }) 
                   setRestoring(false);
                 }}
               />
-            </label>
+            </label>}
           </div>
-        </div>
+        </div>}
       </div>
       <MediaPicker
         open={!!picker}

@@ -90,14 +90,14 @@ export function write<T>(name: string, value: T): T {
  * immediate, so there is nothing pending to flush. */
 export async function flushAll(): Promise<void> {}
 
-export const COLLECTIONS = ['adminAccount', 'adminUsers', 'adminProfile', 'messages', 'subscribers', 'blogPosts', 'blogCategories', 'blogComments', 'blogSeedRemoved', 'siteSettings', 'landingContent', 'sitePages', 'downloadStats', 'downloadTotals', 'visitors', 'notificationsRead', 'redirects', 'pageTranslations', 'pageTranslationEdits', 'mediaFiles', 'toolsContent', 'soundsData', 'soundsState'];
+export const COLLECTIONS = ['adminAccount', 'adminUsers', 'adminProfile', 'messages', 'subscribers', 'blogPosts', 'blogCategories', 'blogComments', 'blogSeedRemoved', 'siteSettings', 'landingContent', 'sitePages', 'sitePagesDraft', 'downloadStats', 'downloadTotals', 'visitors', 'notificationsRead', 'redirects', 'pageTranslations', 'pageTranslationEdits', 'mediaFiles', 'toolsContent', 'soundsData', 'soundsState'];
 
 /** The shape each collection must have. A restore that writes the wrong
  * type (a string where a list belongs) breaks the site, so the file is
  * checked before anything is written. */
 const SHAPES: Record<string, 'array' | 'object'> = {
   adminAccount: 'object', adminUsers: 'array', adminProfile: 'object',
-  messages: 'array', subscribers: 'array', sitePages: 'object',
+  messages: 'array', subscribers: 'array', sitePages: 'object', sitePagesDraft: 'object',
   blogPosts: 'array', blogCategories: 'array', blogComments: 'array',
   blogSeedRemoved: 'array', siteSettings: 'object',
   landingContent: 'object', downloadStats: 'array', downloadTotals: 'object',

@@ -127,7 +127,10 @@ interface AdminContextType {
   // Settings
   siteSettings: SiteSettings;
   sitePages: any;
-  updateSitePages: (pages: any) => Promise<boolean>;
+  /** `keys`: the pages that were edited; their waiting drafts are replaced. */
+  updateSitePages: (pages: any, keys: string[]) => Promise<boolean>;
+  /** Shows a page the server has just put live (a published draft). */
+  applyLivePage: (key: string, content: any) => void;
   /** Machine translations of the page text: { [text]: { [lang]: translation } }. */
   pageTranslations: Record<string, Record<string, string>>;
   /** Re-reads the translations after the admin corrects one. */
@@ -1178,11 +1181,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [pageTranslations, setPageTranslations] = useState<Record<string, Record<string, string>>>({});
   const [toolsContent, setToolsContent] = useState<ToolsContent>({});
 
-  const updateSitePages = async (pages: any) => {
-    const ok = await saveAndTell('PUT', '/api/admin/site-pages', { sitePages: pages }, 'Page content updated!');
+  const updateSitePages = async (pages: any, keys: string[]) => {
+    const ok = await saveAndTell('PUT', '/api/admin/site-pages', { sitePages: pages, keys }, 'Page content updated!');
     if (ok) setSitePages(pages);
     return ok;
   };
+
+  const applyLivePage = (key: string, content: any) => setSitePages((prev: any) => ({ ...prev, [key]: content }));
 
   // Site settings and landing content come from the SERVER, so every
   // visitor sees the same site the admin configured.
@@ -1902,6 +1907,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         siteSettings,
         sitePages,
         updateSitePages,
+        applyLivePage,
         pageTranslations,
         refreshPageTranslations,
         toolsContent,

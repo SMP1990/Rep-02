@@ -2,12 +2,13 @@ import React from 'react';
 
 /** Grouped only for readability — the server decides what each one allows. */
 const GROUPS: Record<string, [permission: string, meaning: string][]> = {
-  Blog: [['blog.view', 'See drafts'], ['blog.create', 'Write new posts'], ['blog.edit', 'Change posts'], ['blog.delete', 'Delete posts']],
+  Blog: [['blog.view', 'See drafts'], ['blog.create', 'Write new drafts'], ['blog.edit', 'Change drafts'], ['blog.publish', 'Publish posts and change live ones'], ['blog.delete', 'Delete posts']],
   Comments: [['comments.view', 'See comments'], ['comments.approve', 'Approve or reject'], ['comments.delete', 'Delete comments']],
   Messages: [['messages.view', 'Read messages'], ['messages.manage', 'Answer, archive, delete']],
   Subscribers: [['subscribers.view', 'See the list'], ['subscribers.manage', 'Remove people']],
   Media: [['media.manage', 'Upload and delete images']],
-  Settings: [['settings.view', 'See sounds and redirects'], ['settings.edit', 'Change website pages, home page and settings'], ['seo.edit', 'Not used at the moment']],
+  Pages: [['pages.edit', 'Write drafts of About, Contact and legal pages'], ['pages.publish', 'Publish these pages']],
+  Settings: [['settings.view', 'Look at settings, sounds and redirects (no changes)'], ['settings.edit', 'Change home page, tools and settings'], ['seo.edit', 'Not used at the moment']],
   Backups: [['backup.create', 'Make a backup'], ['backup.restore', 'Restore a backup']],
   Analytics: [['analytics.view', 'See statistics']],
 };

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { TopHeader } from '../components/TopHeader';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
+import { ReadOnlyArea } from '../components/ReadOnlyArea';
 
 type Sound = {
   id: string; name: string; creator: string; duration: number; original: boolean; views: number; file?: boolean; mp3Error?: string; mp3Busy?: boolean; mp3Ms?: number; mp3Kb?: number;
@@ -32,6 +34,7 @@ const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `
 
 export const SoundsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenMobileMenu }) => {
   const { showToast } = useAdmin();
+  const canEdit = useMyAccess()('settings.edit');
   const [status, setStatus] = useState<Status | null>(null);
   const [sounds, setSounds] = useState<Sound[]>([]);
   const [set, setSet] = useState<Settings | null>(null);
@@ -127,6 +130,7 @@ export const SoundsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenM
         </div>
       )}
 
+      <ReadOnlyArea readOnly={!canEdit}>
       <div className={`${card} p-5 mb-6`}>
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={toggle} className={btn}>{status?.enabled ? 'Turn OFF' : 'Turn ON'}</button>
@@ -152,6 +156,7 @@ export const SoundsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenM
           </div>
         </div>
       )}
+      </ReadOnlyArea>
 
       <div className={`${card} p-5`}>
         <select className={`${box} w-auto mb-3`} value={show} onChange={(e) => setShow(e.target.value)}>
@@ -176,7 +181,7 @@ export const SoundsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenM
                     {s.video && ' · '}
                     <a href={`https://www.tiktok.com/music/x-${s.id}`} target="_blank" rel="noopener noreferrer">Sound</a>
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="whitespace-nowrap"><ReadOnlyArea readOnly={!canEdit} quiet>
                     {s.status !== 'approved' && <button disabled={pending === s.id} className={`${mini} bg-green-600 mr-1 disabled:opacity-50`} onClick={() => mark(s.id, 'approved')}>{pending === s.id ? '…' : 'Approve'}</button>}
                     {s.status !== 'rejected' && <button disabled={pending === s.id} className={`${mini} bg-red-600 disabled:opacity-50`} onClick={() => mark(s.id, 'rejected')}>Reject</button>}
                     {(s.status === 'approved' || s.status === 'rejected') && <button disabled={pending === s.id} className={`${mini} bg-gray-500 ml-1 disabled:opacity-50`} onClick={() => mark(s.id, 'new')}>Undo</button>}
@@ -187,7 +192,7 @@ export const SoundsPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenM
                           : <>⚠ {s.mp3Error || 'MP3 not saved yet'} <button className={`${mini} bg-[#6d46b8] ml-1`} onClick={() => retryMp3(s.id)}>Retry</button></>}
                       </div>
                     )}
-                  </td>
+                  </ReadOnlyArea></td>
                 </tr>
               ))}
               {!rows.length && <tr><td colSpan={10} className="py-6 text-center text-[#726c85]">Nothing here.</td></tr>}

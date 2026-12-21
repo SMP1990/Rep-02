@@ -5,14 +5,17 @@ interface Props {
   /** Names of the pages with unsaved changes. */
   dirtyNames: string[];
   saving?: boolean;
-  onSave: () => void;
+  /** Saves to the live site. Left out when the account may not publish. */
+  onSave?: () => void;
+  /** Left out when the account may not edit pages. */
+  onSaveDraft?: () => void;
   onDiscard: () => void;
 }
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /** Stays at the bottom of the screen while there is something to save. */
-export const SaveBar: React.FC<Props> = ({ dirtyNames, saving, onSave, onDiscard }) => {
+export const SaveBar: React.FC<Props> = ({ dirtyNames, saving, onSave, onSaveDraft, onDiscard }) => {
   const dirty = dirtyNames.length > 0;
   return (
     <div className={dirty ? 'sticky bottom-3 z-20 mt-5' : 'mt-5'}>
@@ -35,11 +38,17 @@ export const SaveBar: React.FC<Props> = ({ dirtyNames, saving, onSave, onDiscard
             className="px-3.5 py-2 text-xs font-bold rounded-xl border border-[#eae3ee] dark:border-[#2e1d4d] text-[#2e2440] dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
             Discard
           </button>
-          <button type="button" onClick={onSave} disabled={!dirty || saving} title={`Save (${isMac ? '⌘' : 'Ctrl'}+S)`}
+          {onSaveDraft && (
+            <button type="button" onClick={onSaveDraft} disabled={!dirty || saving} title="Keep the text without changing the live page"
+              className="px-3.5 py-2 text-xs font-bold rounded-xl border border-[#6d46b8] text-[#6d46b8] dark:text-[#d1b9f7] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              Save draft
+            </button>
+          )}
+          {onSave && <button type="button" onClick={onSave} disabled={!dirty || saving} title={`Save (${isMac ? '⌘' : 'Ctrl'}+S)`}
             className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#4b2e83] to-[#6d46b8] rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
             <Save className="w-3.5 h-3.5" /> Save Pages
             <kbd className="hidden sm:inline ml-1 px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-semibold">{isMac ? '⌘' : 'Ctrl'}+S</kbd>
-          </button>
+          </button>}
         </div>
       </div>
     </div>

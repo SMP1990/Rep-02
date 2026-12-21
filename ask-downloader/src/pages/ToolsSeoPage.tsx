@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUp, ExternalLink, ImageIcon, Plus, RotateCcw, Save, Tra
 import { TopHeader } from '../components/TopHeader';
 import { MediaPicker } from '../components/MediaPicker';
 import { useAdmin } from '../context/AdminContext';
+import { useMyAccess } from '../hooks/useMyAccess';
+import { ReadOnlyArea } from '../components/ReadOnlyArea';
 import { TOOL_PAGE_LIST, type ToolFaq, type ToolSeo, type ToolsContent } from '../config/toolPages';
 import { defaultToolFaqs } from '../tools/defaultFaqs';
 
@@ -32,6 +34,7 @@ function Counter({ value, best }: { value: string; best: number }) {
 
 export const ToolsSeoPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpenMobileMenu }) => {
   const { toolsContent, setToolsContent, siteSettings, showToast } = useAdmin();
+  const canEdit = useMyAccess()('settings.edit');
   const [draft, setDraft] = useState<ToolsContent>(toolsContent);
   const [active, setActive] = useState(TOOL_PAGE_LIST[0].id);
   const [saving, setSaving] = useState(false);
@@ -112,7 +115,7 @@ export const ToolsSeoPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpe
           ))}
         </nav>
 
-        <div className="space-y-6 min-w-0">
+        <div className="min-w-0"><ReadOnlyArea readOnly={!canEdit} className="space-y-6">
           {/* SEO fields */}
           <section className={`${card} p-5 space-y-4`}>
             <div className="flex items-center justify-between gap-3">
@@ -260,7 +263,7 @@ export const ToolsSeoPage: React.FC<{ onOpenMobileMenu: () => void }> = ({ onOpe
               <Save className="w-4 h-4" /> {saving ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}
             </button>
           </div>
-        </div>
+        </ReadOnlyArea></div>
       </div>
 
       <MediaPicker
