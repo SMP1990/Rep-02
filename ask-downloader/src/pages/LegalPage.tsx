@@ -16,10 +16,10 @@ export const LegalPage: React.FC = () => {
   const { t, currentLangInfo } = useLanguage();
   const lp = t.legalPage || {};
 
-  // Same pattern as the Contact page: derive a department address from the
-  // admin-configured contact email's own domain, instead of hardcoding one.
+  // Same pattern as the Contact page: the support address on the domain of the
+  // admin-configured contact email, instead of hardcoding one.
   const emailDomain = (siteSettings.contactEmail || 'support@example.com').split('@')[1] || 'example.com';
-  const legalEmail = `legal@${emailDomain}`;
+  const legalEmail = `support@${emailDomain}`;
   const description = lp.metaDescription;
 
   // Text the admin wrote in Content Editor -> Pages; empty = built-in text.
@@ -98,7 +98,7 @@ export const LegalPage: React.FC = () => {
             <Mail className="w-5 h-5 text-[#6d46b8] dark:text-[#d1b9f7] shrink-0 mt-0.5" />
             <p className="text-sm text-[#635373] dark:text-[#b8a9cc] leading-relaxed">
               {lp.inquiries}{' '}
-              <a href={`mailto:${legalEmail}`} className="font-semibold text-[#6d46b8] dark:text-[#d1b9f7] hover:underline">
+              <a href={`mailto:${legalEmail}?subject=Copyright%20report`} className="font-semibold text-[#6d46b8] dark:text-[#d1b9f7] hover:underline">
                 {legalEmail}
               </a>.
             </p>

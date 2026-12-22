@@ -193,7 +193,7 @@ export const frTranslation = {
   footer: {
     blogTutorials: 'Blog et tutoriels',
     newsletterTitle: 'Abonnez-vous à notre newsletter pour suivre nos dernières collections',
-    newsletterSubtitle: 'Obtenez 20 % de réduction sur nos guides de formats et astuces, simplement en vous abonnant',
+    newsletterSubtitle: 'Des nouvelles de temps en temps, quand nous ajoutons un outil ou un guide.',
     enterEmail: 'Saisissez votre e-mail',
     subscribe: 'S’abonner',
     subscribed: 'Merci ! Votre e-mail est bien enregistré pour la newsletter.',

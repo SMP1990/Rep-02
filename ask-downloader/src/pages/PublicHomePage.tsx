@@ -397,7 +397,7 @@ export const PublicHomePage: React.FC = () => {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.6 }}
         id="section-home-blog" data-gsap-scope
-        className="relative z-10 py-6 max-w-7xl mx-auto w-full"
+        className="empty:hidden relative z-10 py-6 max-w-7xl mx-auto w-full"
       >
         <HomeBlogSection />
       </motion.section>

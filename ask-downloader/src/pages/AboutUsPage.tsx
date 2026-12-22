@@ -27,6 +27,10 @@ export const AboutUsPage: React.FC = () => {
   // the translated heading only — an admin who wrote their own heading gets
   // exactly what they typed, with nothing appended.
   const headingSuffix = aboutHeadingIsAuthored(about) ? '' : ap.headingSuffix;
+  // An admin heading that already says the site name must not get it twice.
+  const brandInHeading = [sitePages?.about?.heading, aboutHeading].some((h) =>
+    String(h || '').toLowerCase().includes(siteSettings.siteName.toLowerCase())
+  );
   const aboutIntro = aboutField(about, 'intro', ap.intro);
   const ctaHeading = aboutField(about, 'ctaHeading', ap.ctaHeading);
   const ctaText = aboutField(about, 'ctaText', ap.ctaText);
@@ -65,7 +69,9 @@ export const AboutUsPage: React.FC = () => {
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
             {aboutHeading ? `${aboutHeading} ` : ''}
-            <span className="text-[#341d5b] dark:bg-gradient-to-r dark:from-[#6d46b8] dark:to-[#e6799f] bg-clip-text dark:text-transparent">{siteSettings.siteName}</span>
+            {!brandInHeading && (
+              <span className="text-[#341d5b] dark:bg-gradient-to-r dark:from-[#6d46b8] dark:to-[#e6799f] bg-clip-text dark:text-transparent">{siteSettings.siteName}</span>
+            )}
             {headingSuffix ? ` ${headingSuffix}` : ''}
           </h1>
           <p className="text-sm sm:text-base text-[#635373] dark:text-[#b8a9cc] max-w-2xl mx-auto leading-relaxed whitespace-pre-line">

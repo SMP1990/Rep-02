@@ -193,7 +193,7 @@ export const ruTranslation = {
   footer: {
     blogTutorials: 'Блог и руководства',
     newsletterTitle: 'Подпишитесь на рассылку и узнавайте о наших новинках первыми',
-    newsletterSubtitle: 'Получите скидку 20 % на руководства по форматам и советы — просто подпишитесь на рассылку',
+    newsletterSubtitle: 'Редкие новости о новых инструментах и руководствах.',
     enterEmail: 'Введите ваш e-mail',
     subscribe: 'Подписаться',
     subscribed: 'Спасибо! Ваш e-mail добавлен в список рассылки.',

@@ -70,6 +70,7 @@ const formatDate = (dateStr?: string, lang = 'en') => {
 export const HomeBlogSection: React.FC = () => {
   const { 
     blogPosts, 
+    blogLoaded, 
     setCurrentRoute, 
     isAuthenticated,
     adminUser 
@@ -90,7 +91,9 @@ export const HomeBlogSection: React.FC = () => {
     const mine = inLang(currentLang);
     return mine.length ? mine : inLang('en').length ? inLang('en') : live;
   }, [blogPosts, brand, currentLang]);
-  const activePosts = publishedPosts.length > 0 ? publishedPosts : blogPosts;
+  // Published posts only. An admin's browser also holds the drafts; those
+  // never belong on the public page.
+  const activePosts = publishedPosts;
 
   // The ticker shows the newest posts, not the whole blog. Without a cap it
   // grew with the archive — once the multilingual posts landed it was
@@ -127,6 +130,10 @@ export const HomeBlogSection: React.FC = () => {
   // Remaining list for side stacked cards
   const remainingForSide = activePosts.filter(p => p.id !== featuredPost?.id);
   const sidePosts = remainingForSide.slice(0, 3);
+
+  // Nothing published yet (or the list has not arrived, and only the built-in
+  // sample posts are here): no heading over an empty space.
+  if (!blogLoaded || activePosts.length === 0) return null;
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 transition-colors">
@@ -248,10 +255,12 @@ export const HomeBlogSection: React.FC = () => {
 
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1 font-medium">
                   <span className="truncate">{t.homeBlog.by} {authorLabel(post.authorName || adminUser?.name, t)}</span>
+                  {post.views > 0 && (
                   <span className="inline-flex items-center gap-0.5 text-slate-500 dark:text-slate-400 shrink-0">
                     <Activity className="w-2.5 h-2.5 text-[#6d46b8] dark:text-[#e6799f]" />
-                    <span>{post.views || 150}</span>
+                    <span>{post.views}</span>
                   </span>
+                  )}
                 </div>
               </div>
             </article>
@@ -299,10 +308,12 @@ export const HomeBlogSection: React.FC = () => {
 
               <div className="text-[11px] text-slate-200/90 flex flex-wrap items-center gap-3 font-medium">
                 <span>{t.homeBlog.by} {authorLabel(featuredPost.authorName || adminUser?.name, t)}</span>
+                {featuredPost.views > 0 && (
                 <span className="inline-flex items-center gap-1 text-slate-300">
                   <Activity className="w-3 h-3 text-[#e6799f]" />
-                  <span>{featuredPost.views || 417} {t.homeBlog.views}</span>
+                  <span>{featuredPost.views} {t.homeBlog.views}</span>
                 </span>
+                )}
                 <span className="inline-flex items-center gap-1 text-slate-300">
                   <Calendar className="w-3 h-3 text-slate-400" />
                   <span>{formatDate(featuredPost.publishedAt, currentLang)}</span>
@@ -353,10 +364,12 @@ export const HomeBlogSection: React.FC = () => {
 
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1 font-medium">
                   <span className="truncate">{t.homeBlog.by} {authorLabel(post.authorName || adminUser?.name, t)}</span>
+                  {post.views > 0 && (
                   <span className="inline-flex items-center gap-0.5 text-slate-500 dark:text-slate-400 shrink-0">
                     <Activity className="w-2.5 h-2.5 text-[#6d46b8] dark:text-[#e6799f]" />
-                    <span>{post.views || 120}</span>
+                    <span>{post.views}</span>
                   </span>
+                  )}
                 </div>
               </div>
             </motion.article>

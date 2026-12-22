@@ -193,7 +193,7 @@ export const idTranslation = {
   footer: {
     blogTutorials: 'Blog & tutorial',
     newsletterTitle: 'Berlangganan buletin kami untuk kabar koleksi terbaru',
-    newsletterSubtitle: 'Dapatkan diskon 20% untuk panduan format dan tips hanya dengan berlangganan buletin',
+    newsletterSubtitle: 'Kabar sesekali saat kami menambahkan alat atau panduan baru.',
     enterEmail: 'Masukkan email Anda',
     subscribe: 'Berlangganan',
     subscribed: 'Terima kasih! Email Anda sudah terdaftar untuk menerima buletin.',

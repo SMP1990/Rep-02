@@ -171,7 +171,7 @@ export const hiTranslation = {
   footer: {
     blogTutorials: 'ब्लॉग और ट्यूटोरियल',
     newsletterTitle: 'नवीनतम अपडेट पाने के लिए हमारा न्यूज़लेटर सब्सक्राइब करें',
-    newsletterSubtitle: 'सिर्फ़ सब्सक्राइब करने पर फ़ॉर्मेट गाइड और टिप्स पर 20% की छूट पाएँ',
+    newsletterSubtitle: 'नया टूल या गाइड जुड़ने पर कभी-कभार अपडेट।',
     enterEmail: 'अपना ईमेल दर्ज करें',
     subscribe: 'सब्सक्राइब करें',
     subscribed: 'धन्यवाद! आपका ईमेल न्यूज़लेटर के लिए दर्ज हो गया है।',

@@ -261,7 +261,8 @@ export const PublicContactPage: React.FC = () => {
       icon: ShieldCheck,
       title: c.cardLegalTitle,
       desc: c.cardLegalDesc,
-      contact: `legal@${emailDomain}`,
+      contact: `support@${emailDomain}`,
+      subject: 'Copyright report',
       badge: c.cardLegalBadge,
       badgeColor: 'bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300'
     },
@@ -269,7 +270,7 @@ export const PublicContactPage: React.FC = () => {
       icon: MessageSquare,
       title: c.cardPartnersTitle,
       desc: c.cardPartnersDesc,
-      contact: `partners@${emailDomain}`,
+      contact: `contact@${emailDomain}`,
       badge: c.cardPartnersBadge,
       badgeColor: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300'
     }
@@ -358,7 +359,7 @@ export const PublicContactPage: React.FC = () => {
 
                 <div className="pt-3 border-t border-[#eae3ee]/80 dark:border-[#2e1d4d]/80">
                   <a
-                    href={`mailto:${card.contact}`}
+                    href={`mailto:${card.contact}${card.subject ? `?subject=${encodeURIComponent(card.subject)}` : ''}`}
                     id={`contact-link-${idx}`}
                     className="text-xs font-bold text-[#6d46b8] dark:text-[#d1b9f7] hover:underline flex items-center gap-1.5"
                   >
@@ -482,7 +483,7 @@ export const PublicContactPage: React.FC = () => {
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {/* Honeypot: hidden from real users, catches simple spam bots */}
-                <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                <div className="sr-only" aria-hidden="true">
                   <label htmlFor={HONEYPOT_FIELD_NAME}>{t.ui.honeypot}</label>
                   <input
                     type="text"

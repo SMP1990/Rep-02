@@ -251,7 +251,7 @@ export const arTranslation = {
   footer: {
     blogTutorials: 'المدونة والشروحات',
     newsletterTitle: 'اشترك في نشرتنا البريدية لتصلك آخر التحديثات',
-    newsletterSubtitle: 'احصل على خصم 20% على أدلة الصيغ والنصائح بمجرد الاشتراك في النشرة',
+    newsletterSubtitle: 'تحديثات من حين لآخر عندما نضيف أداة أو دليلًا جديدًا.',
     enterEmail: 'أدخل بريدك الإلكتروني',
     subscribe: 'اشتراك',
     subscribed: 'شكرًا لك! تم تسجيل بريدك الإلكتروني لتصلك النشرة.',

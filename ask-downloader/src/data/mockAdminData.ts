@@ -492,7 +492,7 @@ export const INITIAL_SITE_PAGES = {
     heading: 'Contact Support & Help',
     intro:
       'Questions, feedback, a bug to report, or a business enquiry? Send us a message and the support team will get back to you.',
-    responseTime: 'We usually reply within 24 hours.',
+    responseTime: 'We reply as soon as we can. Response times can vary.',
     officeNote: '',
   },
   // Empty = the built-in text, shown in the visitor's language.

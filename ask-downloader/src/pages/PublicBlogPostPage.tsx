@@ -3,6 +3,7 @@ import { authorLabel, readTimeLabel } from '../utils/i18n.ts';
 import { readerError } from '../utils/publicErrors.ts';
 import { fill, langName } from '../utils/i18n.ts';
 import { useAdmin } from '../context/AdminContext';
+import { NEWSLETTER_OPEN } from '../config/newsletter.ts';
 import { useLanguage } from '../context/LanguageContext';
 import { BlogSearchResults } from '../components/BlogSearchResults';
 import { Header } from '../components/Header';
@@ -1418,6 +1419,7 @@ export const PublicBlogPostPage: React.FC = () => {
             )}
 
             {/* WIDGET 4: NEWSLETTER WIDGET */}
+            {NEWSLETTER_OPEN && (
             <div id="sidebar-newsletter-widget" className="bg-[#341d5b] dark:bg-gradient-to-br dark:from-[#4b2e83] dark:via-[#6d46b8] dark:to-[#9e5488] text-white rounded-[22px] p-6 shadow-md border border-white/15">
               <div className="flex items-center gap-2 mb-2">
                 <Mail className="w-4 h-4 text-[#f0a8bf]" />
@@ -1454,6 +1456,7 @@ export const PublicBlogPostPage: React.FC = () => {
                 </form>
               )}
             </div>
+            )}
 
             {/* WIDGET 5: FOLLOW US WIDGET */}
             {sidebarSocialLinks.length > 0 && (

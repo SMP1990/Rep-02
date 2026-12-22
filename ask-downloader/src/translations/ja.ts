@@ -171,7 +171,7 @@ export const jaTranslation = {
   footer: {
     blogTutorials: 'ブログとチュートリアル',
     newsletterTitle: 'ニュースレターに登録して最新情報を受け取る',
-    newsletterSubtitle: '登録するだけでフォーマットガイドとヒントが20%オフ',
+    newsletterSubtitle: '新しいツールやガイドを追加したときに、ときどきお知らせします。',
     enterEmail: 'メールアドレスを入力',
     subscribe: '登録する',
     subscribed: 'ありがとうございます。ニュースレターの登録が完了しました。',

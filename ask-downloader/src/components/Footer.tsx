@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { useLanguage } from '../context/LanguageContext';
+import { NEWSLETTER_OPEN } from '../config/newsletter.ts';
 import { RouteLink, DownloaderLink } from './PageLink';
 
 // Simple TikTok glyph (lucide-react has no official TikTok icon)
@@ -75,6 +76,7 @@ export const Footer: React.FC = () => {
     <footer className="w-full relative mt-24 text-[#4a3b56] dark:text-[#d1c8de] font-sans">
       
       {/* 1. FLOATING NEWSLETTER BANNER CARD */}
+      {NEWSLETTER_OPEN && (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 -mb-16 sm:-mb-20">
         <motion.div 
           initial={{ opacity: 0, y: 25 }}
@@ -161,10 +163,11 @@ export const Footer: React.FC = () => {
           </div>
         </motion.div>
       </div>
+      )}
 
 
       {/* 2. MAIN FOOTER BODY */}
-      <div className="w-full bg-[#faf6fa] dark:bg-[#120c1f] rounded-t-[36px] sm:rounded-t-[48px] border-t border-[#ede3f0] dark:border-[#27193b] pt-24 sm:pt-28 pb-12 transition-colors">
+      <div className={`w-full bg-[#faf6fa] dark:bg-[#120c1f] rounded-t-[36px] sm:rounded-t-[48px] border-t border-[#ede3f0] dark:border-[#27193b] ${NEWSLETTER_OPEN ? 'pt-24 sm:pt-28' : 'pt-12'} pb-12 transition-colors`}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-8 pb-12">

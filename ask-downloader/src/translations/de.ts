@@ -193,7 +193,7 @@ export const deTranslation = {
   footer: {
     blogTutorials: 'Blog und Tutorials',
     newsletterTitle: 'Abonnieren Sie unseren Newsletter und erfahren Sie von neuen Sammlungen zuerst',
-    newsletterSubtitle: 'Sichern Sie sich 20 % Rabatt auf Format-Ratgeber und Tipps – allein fürs Abonnieren',
+    newsletterSubtitle: 'Gelegentliche Neuigkeiten, wenn wir ein Tool oder einen Ratgeber hinzufügen.',
     enterEmail: 'E-Mail-Adresse eingeben',
     subscribe: 'Abonnieren',
     subscribed: 'Danke! Ihre E-Mail-Adresse ist jetzt für den Newsletter registriert.',

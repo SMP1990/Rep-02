@@ -193,7 +193,7 @@ export const ptTranslation = {
   footer: {
     blogTutorials: 'Blog e tutoriais',
     newsletterTitle: 'Assine nossa newsletter e receba as novidades das nossas coleções',
-    newsletterSubtitle: 'Ganhe 20% de desconto em guias de formatos e dicas apenas por assinar a newsletter',
+    newsletterSubtitle: 'Novidades ocasionais quando adicionamos uma ferramenta ou um guia.',
     enterEmail: 'Digite seu e-mail',
     subscribe: 'Assinar',
     subscribed: 'Obrigado! Seu e-mail foi registrado para receber a newsletter.',
